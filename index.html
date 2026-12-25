@@ -169,7 +169,7 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <span id="pill-roster" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 font-mono text-[11px] font-bold">
-            <span>Roster</span>
+            <span>Sheet Roster</span>
             <span id="pill-roster-count">42 ✓</span>
           </span>
           <span id="pill-chesscom" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0d1117] border border-gray-800 text-gray-400 font-mono text-[11px]">
@@ -200,7 +200,7 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-[1650px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-    <!-- Top 4 Leaders Summary Cards (Identical structure for Live & Peak modes) -->
+    <!-- Top 4 Leaders Summary Cards -->
     <section id="summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
       <!-- Rendered dynamically -->
     </section>
@@ -237,7 +237,7 @@
       </div>
     </section>
 
-    <!-- Main Leaderboard Table Card (Identical 18 Columns in Both Live & Peak Modes) -->
+    <!-- Main Leaderboard Table Card -->
     <section class="bg-[#161b22] border border-gray-800 rounded-2xl overflow-hidden shadow-2xl">
       <div class="overflow-x-auto">
         <table class="w-full text-right border-collapse whitespace-nowrap">
@@ -297,14 +297,14 @@
           <span class="inline-flex items-center gap-1.5 text-sky-400">💡 اضغط على اسم أي لاعب لمقارنة تقييمه الحالي بأعلى بيك له</span>
         </div>
         <div class="text-gray-500">
-          وضع المشاهدة للجميع • التعديل متاح للمشرف فقط
+          مرتبط تلقائياً بـ Google Sheet • أي تعديل في الشيت يظهر للجميع فوراً
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Player Detail Modal (Shows Live vs Peak side-by-side when clicking player name) -->
+  <!-- Player Detail Modal -->
   <div id="player-profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="bg-[#161b22] border border-gray-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto">
       <div class="px-6 py-4 bg-[#0d1117] border-b border-gray-800 flex items-center justify-between">
@@ -319,7 +319,7 @@
     </div>
   </div>
 
-  <!-- Head-to-Head Compare Modal (Respects active mode: Live or Peak) -->
+  <!-- Head-to-Head Compare Modal -->
   <div id="compare-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="bg-[#161b22] border border-gray-800 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto">
       <div class="px-6 py-4 bg-[#0d1117] border-b border-gray-800 flex items-center justify-between">
@@ -349,7 +349,7 @@
     </div>
   </div>
 
-  <!-- Admin PIN Login Modal ("دخول المشرف 🔒") -->
+  <!-- Admin PIN Login Modal -->
   <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="bg-[#161b22] border border-gray-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-[#0d1117] border-b border-gray-800 flex items-center justify-between">
@@ -385,14 +385,14 @@
     </div>
   </div>
 
-  <!-- Admin Roster & Settings Modal ("إدارة الأعضاء") -->
+  <!-- Admin Roster & Settings Modal -->
   <div id="roster-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="bg-[#161b22] border border-gray-800 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden my-auto">
       
       <div class="px-6 py-4 bg-[#0d1117] border-b border-gray-800 flex items-center justify-between">
         <div>
           <h2 class="text-lg font-extrabold text-white">لوحة تحكم المشرف — إدارة أعضاء الجروب 🔓</h2>
-          <p class="text-xs text-gray-400">إضافة أو تعديل أو حذف الأعضاء وتصدير ملف الموقع المحدث بضغطة واحدة</p>
+          <p class="text-xs text-gray-400">للتعديل الدائم عند جميع الناس عدّل في Google Sheet مباشرة — أو استخدم هذه اللوحة للمعاينة الفورية</p>
         </div>
         <button onclick="closeRosterModal()" class="p-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -415,9 +415,18 @@
 
       <!-- Tab 1: Single Add/Edit + Roster Table -->
       <div id="mview-single" class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+        <div class="bg-emerald-950/25 border border-emerald-500/35 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-emerald-200">
+            <strong>ميزة التزامن المباشر مفعلة:</strong> أي تعديل تعمله في Google Sheet يظهر عند كل أصحابك تلقائياً بدون لمس GitHub.
+          </div>
+          <a href="https://docs.google.com/spreadsheets/d/19pvpqSmoGG911K70YySc9doxVPI5816YnUKVjCLObSE/edit" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            فتح Google Sheet للتعديل المباشر ↗
+          </a>
+        </div>
+
         <form id="player-form" onsubmit="handleSavePlayer(event)" class="bg-[#0d1117] border border-gray-800 rounded-xl p-4 space-y-4">
           <div class="flex items-center justify-between">
-            <h3 id="form-heading" class="text-sm font-bold text-emerald-400">+ إضافة عضو جديد للجروب</h3>
+            <h3 id="form-heading" class="text-sm font-bold text-emerald-400">+ إضافة عضو جديد (معاينة محلية)</h3>
             <button type="button" id="btn-cancel-edit" onclick="resetPlayerForm()" class="hidden text-xs text-gray-400 hover:text-white underline cursor-pointer">إلغاء التعديل</button>
           </div>
           <input type="hidden" id="field-id" value="" />
@@ -566,9 +575,11 @@
   <script>
     /**
      * =========================================================================
-     * 1. HARDCODED 42-PLAYER ROSTER
+     * 1. LIVE GOOGLE SHEET CSV SOURCE + FALLBACK 42-PLAYER ROSTER
      * =========================================================================
      */
+    const GOOGLE_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/19pvpqSmoGG911K70YySc9doxVPI5816YnUKVjCLObSE/export?format=csv&gid=0';
+
     const DEFAULT_PLAYERS = [
       {"id":"player_1","name":"Mohammed Ashor","chessCom":"MohammedAshor125","lichess":"MohammedAshor125","fideId":"","fideManual":{"standard":null,"rapid":null,"blitz":null},"createdAt":0},
       {"id":"player_1795165671407","name":"Ahmed Radwan","chessCom":"ahmedradwan12xv","lichess":"ahmed_912","fideId":"555001211","fideManual":{"blitz":1741,"rapid":1888,"standard":1923},"createdAt":1795165671407},
@@ -619,7 +630,7 @@
      * 2. STORAGE KEYS, ADMIN PIN & IDENTICAL VIEW CATEGORIES FOR BOTH MODES
      * =========================================================================
      */
-    const ROSTER_STORAGE_KEY = 'live_chess_group_roster_v6';
+    const ROSTER_STORAGE_KEY = 'live_chess_group_roster_v7_sheet_sync';
     const PIN_STORAGE_KEY = 'live_chess_group_admin_pin_v2';
     const SETTINGS_PREF_KEY = 'live_chess_prefs_v2';
     const DEFAULT_ADMIN_PIN = '1412';
@@ -708,10 +719,10 @@
 
     const appState = {
       roster: [],
-      ratings: {},        // Live Current Ratings
-      peaks: {},          // All-Time Peak Ratings
+      ratings: {},
+      peaks: {},
       baselineRatings: {},
-      siteMode: 'current', // 'current' (Live Ratings) | 'peak' (All-Time Peaks)
+      siteMode: 'current',
       activeCategoryId: 'master_table',
       activeViewId: 'all_table',
       customSortCol: null,
@@ -727,7 +738,108 @@
 
     /**
      * =========================================================================
-     * 3. INITIALIZATION & STORAGE
+     * 3. GOOGLE SHEET LIVE ROSTER LOADER & CSV PARSER
+     * =========================================================================
+     */
+    function parseCsvLine(line) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    async function syncRosterFromGoogleSheet() {
+      if (!GOOGLE_SHEET_CSV_URL) return false;
+      try {
+        const cacheBusterUrl = `${GOOGLE_SHEET_CSV_URL}&t=${Date.now()}`;
+        const res = await fetchWithTimeout(cacheBusterUrl, 8000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+        const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) return false;
+
+        const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+        const idxName = headers.indexOf('name');
+        const idxCc = headers.indexOf('chesscom');
+        const idxLi = headers.indexOf('lichess');
+        const idxFide = headers.indexOf('fideid');
+        const idxStd = headers.indexOf('standard');
+        const idxRpd = headers.indexOf('rapid');
+        const idxBlz = headers.indexOf('blitz');
+
+        if (idxName === -1) return false;
+
+        const cleanStr = (val) => {
+          if (!val || val === '-' || val.toLowerCase() === 'null' || val.toLowerCase() === 'none') return '';
+          return val.trim();
+        };
+        const cleanNum = (val) => {
+          if (!val) return null;
+          const n = parseInt(String(val).replace(/[^\d]/g, ''), 10);
+          return (!isNaN(n) && n > 0) ? n : null;
+        };
+
+        const loadedPlayers = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          const name = cleanStr(cols[idxName]);
+          if (!name) continue;
+
+          const chessCom = idxCc !== -1 ? cleanStr(cols[idxCc]) : '';
+          const lichess = idxLi !== -1 ? cleanStr(cols[idxLi]) : '';
+          const fideId = idxFide !== -1 ? cleanStr(cols[idxFide]) : '';
+          const standard = idxStd !== -1 ? cleanNum(cols[idxStd]) : null;
+          const rapid = idxRpd !== -1 ? cleanNum(cols[idxRpd]) : null;
+          const blitz = idxBlz !== -1 ? cleanNum(cols[idxBlz]) : null;
+
+          const stableId = `sheet_${i}_${name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+          loadedPlayers.push({
+            id: stableId,
+            name,
+            chessCom,
+            lichess,
+            fideId,
+            fideManual: { standard, rapid, blitz },
+            createdAt: i
+          });
+        }
+
+        if (loadedPlayers.length > 0) {
+          appState.roster = loadedPlayers;
+          saveRosterToStorage();
+          appState.roster.forEach(p => {
+            ensurePlayerRatingStruct(p.id);
+            applyManualFideBaseline(p);
+          });
+          setPlatformPill('pill-roster', 'ok', `${loadedPlayers.length} ✓`);
+          return true;
+        }
+      } catch (e) {
+        setPlatformPill('pill-roster', 'warn', `${appState.roster.length} (Local)`);
+      }
+      return false;
+    }
+
+    /**
+     * =========================================================================
+     * 4. INITIALIZATION & STORAGE
      * =========================================================================
      */
     function initApp() {
@@ -754,11 +866,9 @@
             appState.roster = parsed;
           } else {
             appState.roster = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
-            saveRosterToStorage();
           }
         } else {
           appState.roster = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
-          saveRosterToStorage();
         }
       } catch (e) {
         appState.roster = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
@@ -832,7 +942,7 @@
 
     /**
      * =========================================================================
-     * 4. GLOBAL MODE SWITCHER (LIVE RATINGS <-> ALL-TIME PEAKS)
+     * 5. GLOBAL MODE SWITCHER (LIVE RATINGS <-> ALL-TIME PEAKS)
      * =========================================================================
      */
     function setSiteMode(mode) {
@@ -889,7 +999,7 @@
 
     /**
      * =========================================================================
-     * 5. ADMIN PIN AUTHENTICATION
+     * 6. ADMIN PIN AUTHENTICATION
      * =========================================================================
      */
     function openAdminLoginModal() {
@@ -962,7 +1072,7 @@
 
     /**
      * =========================================================================
-     * 6. LIVE API FETCHING ENGINE (CURRENT + ALL-TIME PEAKS FOR ALL PLATFORMS)
+     * 7. LIVE API FETCHING ENGINE (SHEET SYNC + CHESS.COM + LICHESS + FIDE)
      * =========================================================================
      */
     function setProgress(percent) {
@@ -975,15 +1085,20 @@
       appState.isFetching = true;
       appState.countdownSeconds = 60;
 
-      const totalCount = appState.roster.length;
       const spinner = document.getElementById('refresh-spinner');
       const statusDot = document.getElementById('status-indicator-dot');
       const statusMsg = document.getElementById('live-status-message');
 
       spinner.classList.add('animate-spin');
       statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+      setProgress(10);
+
+      // Sync latest roster from Google Sheet first
+      await syncRosterFromGoogleSheet();
+
+      const totalCount = appState.roster.length;
       statusMsg.textContent = `جاري تحديث ${totalCount} لاعباً (Live & All-Time Peaks)...`;
-      setProgress(15);
+      setProgress(20);
 
       setPlatformPill('pill-chesscom', 'loading', '⏳');
       setPlatformPill('pill-lichess', 'loading', '⏳');
@@ -997,14 +1112,14 @@
 
       const liPromise = fetchLichessLive().then(ok => {
         setPlatformPill('pill-lichess', ok ? 'ok' : 'warn', ok ? '✓' : '!');
-        setProgress(35);
+        setProgress(40);
         renderSummaryCards();
         renderLeaderboard();
         return ok;
       });
 
       const ccPromise = fetchChessComLive((completed, total) => {
-        const pct = 35 + Math.round((completed / Math.max(1, total)) * 45);
+        const pct = 40 + Math.round((completed / Math.max(1, total)) * 45);
         setProgress(pct);
         statusMsg.textContent = `جاري تحديث ${totalCount} لاعباً... (${completed}/${total} Chess.com)`;
         renderSummaryCards();
@@ -1040,6 +1155,7 @@
       spinner.classList.remove('animate-spin');
       appState.isFetching = false;
 
+      renderNavigationTabs();
       renderSummaryCards();
       renderLeaderboard();
 
@@ -1051,8 +1167,8 @@
     function setPlatformPill(elementId, status, symbol) {
       const pill = document.getElementById(elementId);
       if (!pill) return;
-      const stateSpan = pill.querySelector('.pill-state');
-      stateSpan.textContent = symbol;
+      const stateSpan = pill.querySelector('.pill-state') || pill.lastElementChild;
+      if (stateSpan) stateSpan.textContent = symbol;
 
       if (status === 'ok') {
         pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] font-bold';
@@ -1403,7 +1519,7 @@
 
     /**
      * =========================================================================
-     * 7. AUTO-REFRESH TIMER (EVERY 60 SECONDS)
+     * 8. AUTO-REFRESH TIMER (EVERY 60 SECONDS)
      * =========================================================================
      */
     function startAutoRefreshLoop() {
@@ -1438,7 +1554,7 @@
 
     /**
      * =========================================================================
-     * 8. AVERAGES, RANKINGS, COLUMN SORTING & POINT GAPS ENGINE
+     * 9. AVERAGES, RANKINGS, COLUMN SORTING & POINT GAPS ENGINE
      * =========================================================================
      */
     function filterValidRating(entry) {
@@ -1586,7 +1702,7 @@
 
     /**
      * =========================================================================
-     * 9. UI RENDERING (TABS, SUMMARY CARDS, IDENTICAL TABLE IN BOTH MODES)
+     * 10. UI RENDERING (TABS, SUMMARY CARDS, TABLE)
      * =========================================================================
      */
     function renderNavigationTabs() {
@@ -1939,7 +2055,7 @@
 
     /**
      * =========================================================================
-     * 10. PLAYER DETAIL MODAL & COMPARE MODAL
+     * 11. PLAYER DETAIL MODAL & COMPARE MODAL
      * =========================================================================
      */
     function openPlayerProfileModal(playerId) {
@@ -2123,7 +2239,7 @@
 
     /**
      * =========================================================================
-     * 11. ADMIN ROSTER MANAGEMENT, EXPORT HTML & BACKUP
+     * 12. ADMIN ROSTER MANAGEMENT, EXPORT HTML & BACKUP
      * =========================================================================
      */
     function openRosterModal() {
@@ -2253,7 +2369,7 @@
     function resetPlayerForm() {
       document.getElementById('player-form').reset();
       document.getElementById('field-id').value = '';
-      document.getElementById('form-heading').textContent = '+ إضافة عضو جديد للجروب';
+      document.getElementById('form-heading').textContent = '+ إضافة عضو جديد (معاينة محلية)';
       document.getElementById('btn-cancel-edit').classList.add('hidden');
     }
 
@@ -2441,7 +2557,7 @@
 
     /**
      * =========================================================================
-     * 12. UTILITIES
+     * 13. UTILITIES
      * =========================================================================
      */
     function showToast(message, type = 'info') {
