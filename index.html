@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تصنيف شطرنج الجروب المباشر - Live Chess Ratings</title>
+  <title>تصنيف شطرنج الجروب المباشر - Live Chess Ratings & Peaks</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -88,7 +88,7 @@
 
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-[#0d1117]/95 backdrop-blur-md border-b border-gray-800/90">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+    <div class="max-w-[1650px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
 
       <!-- Brand & Live Badge -->
       <div class="flex items-center gap-3">
@@ -108,25 +108,30 @@
               👁️ وضع المشاهدة
             </span>
           </div>
-          <p class="text-xs text-gray-400">تحديث لحظي ومباشر لتقييمات الأعضاء على Chess.com و Lichess و FIDE</p>
+          <p class="text-xs text-gray-400">تحديث لحظي ومباشر للتقييمات الحالية وأعلى بيك تاريخي (All-Time Peak) على Chess.com و Lichess و FIDE</p>
         </div>
       </div>
 
-      <!-- Controls: Auto-Refresh Toggle, Manual Refresh, Admin Login / Roster Manager -->
-      <div class="flex flex-wrap items-center gap-2.5">
+      <!-- Controls: Head-to-Head, Auto-Refresh, Manual Refresh, Admin Login -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Head to Head Compare Button -->
+        <button onclick="openCompareModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-300 text-xs sm:text-sm font-bold transition cursor-pointer">
+          <span>⚔️ مقارنة لاعبين</span>
+        </button>
+
         <!-- Auto Refresh 60s Toggle -->
         <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#161b22] border border-gray-800 hover:border-gray-700 text-xs text-gray-300 cursor-pointer select-none transition">
           <input type="checkbox" id="auto-refresh-toggle" checked onchange="toggleAutoRefresh()" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
-          <span>تحديث تلقائي كل 60 ثانية</span>
+          <span class="hidden sm:inline">تحديث تلقائي</span>
           <span id="auto-refresh-countdown" class="font-mono text-[11px] text-emerald-400 font-bold">(60s)</span>
         </label>
 
         <!-- Manual Refresh Button -->
-        <button id="btn-refresh-now" onclick="fetchAllLiveRatings(true)" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-bold transition shadow-lg shadow-emerald-950/50 cursor-pointer">
+        <button id="btn-refresh-now" onclick="fetchAllLiveRatings(true)" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-bold transition shadow-lg shadow-emerald-950/50 cursor-pointer">
           <svg id="refresh-spinner" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
-          <span>تحديث اللايف ريتينج الآن</span>
+          <span>تحديث الآن</span>
         </button>
 
         <!-- Visitor Mode: Admin Login Button -->
@@ -141,11 +146,11 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
             </svg>
             <span>إدارة الأعضاء 🔓</span>
-            <span id="roster-count-badge" class="px-2 py-0.5 text-[11px] rounded-md bg-black/40 text-amber-200 font-mono font-bold">40</span>
+            <span id="roster-count-badge" class="px-2 py-0.5 text-[11px] rounded-md bg-black/40 text-amber-200 font-mono font-bold">42</span>
           </button>
 
           <button onclick="lockAdminMode()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-800 hover:bg-rose-950/70 border border-gray-700 hover:border-rose-500/40 text-gray-300 hover:text-rose-200 text-xs font-bold transition cursor-pointer" title="قفل وضع المشرف والعودة لوضع المشاهدة">
-            <span>قفل وضع المشرف 🔒</span>
+            <span>قفل 🔒</span>
           </button>
         </div>
       </div>
@@ -154,19 +159,19 @@
 
   <!-- Live Connection Status Bar + Progress Bar -->
   <div class="bg-[#161b22]/90 border-b border-gray-800/80">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 space-y-2 text-xs">
+    <div class="max-w-[1650px] mx-auto px-4 sm:px-6 py-2.5 space-y-2 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <!-- Live Fetch Status Message -->
         <div class="flex items-center gap-2.5">
           <span id="status-indicator-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="live-status-message" class="font-semibold text-gray-200">جاري تحديث 40 لاعباً...</span>
+          <span id="live-status-message" class="font-semibold text-gray-200">جاري تحديث 42 لاعباً...</span>
         </div>
 
         <!-- Per-Platform Connection Pills -->
         <div class="flex flex-wrap items-center gap-2">
           <span id="pill-roster" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 font-mono text-[11px] font-bold">
             <span>Roster</span>
-            <span id="pill-roster-count">40 ✓</span>
+            <span id="pill-roster-count">42 ✓</span>
           </span>
           <span id="pill-chesscom" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0d1117] border border-gray-800 text-gray-400 font-mono text-[11px]">
             <span>Chess.com</span>
@@ -174,6 +179,10 @@
           </span>
           <span id="pill-lichess" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0d1117] border border-gray-800 text-gray-400 font-mono text-[11px]">
             <span>Lichess</span>
+            <span class="pill-state">⏳</span>
+          </span>
+          <span id="pill-peaks" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0d1117] border border-gray-800 text-gray-400 font-mono text-[11px]">
+            <span>All-Time Peaks</span>
             <span class="pill-state">⏳</span>
           </span>
           <span id="pill-fide" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0d1117] border border-gray-800 text-gray-400 font-mono text-[11px]">
@@ -191,14 +200,14 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+  <main class="flex-1 max-w-[1650px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-    <!-- Top Leaders Summary Cards -->
-    <section id="summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <!-- Top Leaders Summary Cards (5 Cards including Peak King) -->
+    <section id="summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
       <!-- Rendered dynamically -->
     </section>
 
-    <!-- 14-View Navigation & Filters Card -->
+    <!-- Navigation & Filters Card -->
     <section class="bg-[#161b22] border border-gray-800 rounded-2xl p-4 space-y-3.5 shadow-xl">
       
       <!-- Primary Categories Row -->
@@ -207,15 +216,25 @@
           <!-- Rendered by JS -->
         </div>
 
-        <!-- Search & Provisional Toggle -->
+        <!-- Mode Switcher (Current vs Peak), Search & Provisional Toggle -->
         <div class="flex flex-wrap items-center gap-2.5 w-full xl:w-auto">
+          <!-- Current vs Peak Global Table Switcher -->
+          <div class="inline-flex rounded-xl bg-[#0d1117] p-1 border border-gray-800">
+            <button id="mode-btn-current" onclick="setRatingDisplayMode('current')" class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-emerald-600 text-white">
+              ⚡ التقييم الحالي
+            </button>
+            <button id="mode-btn-peak" onclick="setRatingDisplayMode('peak')" class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-gray-400 hover:text-white">
+              🏔️ أعلى بيك تاريخي
+            </button>
+          </div>
+
           <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-[#0d1117] border border-gray-800 hover:border-gray-700 px-3 py-1.5 rounded-xl text-xs text-gray-300 transition">
             <input type="checkbox" id="toggle-provisional" checked onchange="handleProvisionalChange()" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
-            <span>احتساب التقييمات المؤقتة <span class="font-mono text-amber-400 font-bold">(?)</span></span>
+            <span>المؤقت <span class="font-mono text-amber-400 font-bold">(?)</span></span>
           </label>
 
-          <div class="relative flex-1 sm:w-64">
-            <input type="text" id="search-input" oninput="renderLeaderboard()" placeholder="ابحث بالاسم أو اليوزر أو FIDE ID..." class="w-full bg-[#0d1117] border border-gray-800 focus:border-emerald-500 focus:outline-none rounded-xl pr-9 pl-3 py-1.5 text-xs sm:text-sm text-gray-100 placeholder-gray-500 transition" />
+          <div class="relative flex-1 sm:w-60">
+            <input type="text" id="search-input" oninput="renderLeaderboard()" placeholder="ابحث بالاسم أو اليوزر أو FIDE..." class="w-full bg-[#0d1117] border border-gray-800 focus:border-emerald-500 focus:outline-none rounded-xl pr-9 pl-3 py-1.5 text-xs sm:text-sm text-gray-100 placeholder-gray-500 transition" />
             <svg class="w-4 h-4 text-gray-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
@@ -237,10 +256,10 @@
           <thead>
             <!-- Platform Super Headers -->
             <tr class="bg-[#0d1117] border-b border-gray-800 text-[11px] uppercase tracking-wider text-gray-400">
-              <th colspan="3" class="py-2.5 px-4 text-right font-bold border-l border-gray-800/80">اللاعب والترتيب</th>
-              <th colspan="3" class="py-2.5 px-4 text-center font-bold text-emerald-400 bg-emerald-950/20 border-l border-gray-800/80">التصنيف النشط والفوارق</th>
-              <th colspan="4" class="py-2.5 px-3 text-center font-bold text-sky-400 border-l border-gray-800/80">Chess.com</th>
-              <th colspan="4" class="py-2.5 px-3 text-center font-bold text-emerald-400 border-l border-gray-800/80">Lichess</th>
+              <th colspan="3" class="py-2.5 px-4 text-right font-bold border-l border-gray-800/80">اللاعب والترتيب (اضغط على الاسم للتفاصيل)</th>
+              <th colspan="4" class="py-2.5 px-4 text-center font-bold text-emerald-400 bg-emerald-950/20 border-l border-gray-800/80">التصنيف النشط، البيك المطلق، والفوارق</th>
+              <th colspan="4" class="py-2.5 px-3 text-center font-bold text-sky-400 border-l border-gray-800/80">Chess.com <span id="hdr-cc-mode" class="text-[10px] font-normal opacity-80">(Live)</span></th>
+              <th colspan="4" class="py-2.5 px-3 text-center font-bold text-emerald-400 border-l border-gray-800/80">Lichess <span id="hdr-li-mode" class="text-[10px] font-normal opacity-80">(Live)</span></th>
               <th colspan="4" class="py-2.5 px-3 text-center font-bold text-amber-400">FIDE (الدولي)</th>
             </tr>
             <!-- Sub-Column Headers (Clickable to sort) -->
@@ -249,30 +268,33 @@
               <th class="py-3 px-2 text-center w-12" title="تغير المركز">±</th>
               <th class="py-3 px-4 text-right sticky-col bg-gray-900 border-l border-gray-800/80">اللاعب / الحسابات</th>
 
-              <!-- Active Metric + Gaps -->
+              <!-- Active Metric + Max Peak + Gaps -->
               <th id="col-active-title" onclick="sortByColumn('active')" class="py-3 px-4 text-center bg-emerald-950/25 text-emerald-300 font-bold cursor-pointer hover:bg-emerald-900/35 transition" title="اضغط للترتيب">
                 متوسط الكل (6)
+              </th>
+              <th onclick="sortByColumn('max_peak_all')" class="py-3 px-3 text-center bg-purple-950/25 text-purple-300 font-bold cursor-pointer hover:bg-purple-900/35 transition" title="أعلى بيك تاريخي مطلق للاعب في أي فرع">
+                🏔️ أعلى بيك <span class="sort-ind text-[10px]" data-col="max_peak_all"></span>
               </th>
               <th class="py-3 px-2.5 text-center bg-emerald-950/15 text-gray-400 text-[11px]" title="فارق النقاط عن المركز الأول">عن #1</th>
               <th class="py-3 px-2.5 text-center bg-emerald-950/15 text-gray-400 text-[11px] border-l border-gray-800/80" title="فارق النقاط عن المركز السابق مباشرة">عن السابق</th>
 
               <!-- Chess.com (Rapid, Blitz, Bullet, Avg) -->
-              <th onclick="sortByColumn('cc_rapid')" class="py-3 px-3 text-center text-sky-300 cursor-pointer hover:bg-gray-800/80 transition" title="اضغط للترتيب حسب Chess.com Rapid">Rapid <span class="sort-ind text-[10px]" data-col="cc_rapid"></span></th>
-              <th onclick="sortByColumn('cc_blitz')" class="py-3 px-3 text-center text-sky-300 cursor-pointer hover:bg-gray-800/80 transition" title="اضغط للترتيب حسب Chess.com Blitz">Blitz <span class="sort-ind text-[10px]" data-col="cc_blitz"></span></th>
-              <th onclick="sortByColumn('cc_bullet')" class="py-3 px-3 text-center text-sky-300 cursor-pointer hover:bg-gray-800/80 transition" title="اضغط للترتيب حسب Chess.com Bullet">Bullet <span class="sort-ind text-[10px]" data-col="cc_bullet"></span></th>
-              <th onclick="sortByColumn('cc_avg')" class="py-3 px-3 text-center text-sky-200 bg-sky-950/20 font-bold border-l border-gray-800/80 cursor-pointer hover:bg-sky-900/30 transition" title="اضغط للترتيب حسب متوسط Chess.com">Avg <span class="sort-ind text-[10px]" data-col="cc_avg"></span></th>
+              <th onclick="sortByColumn('cc_rapid')" class="py-3 px-3 text-center text-sky-300 cursor-pointer hover:bg-gray-800/80 transition">Rapid <span class="sort-ind text-[10px]" data-col="cc_rapid"></span></th>
+              <th onclick="sortByColumn('cc_blitz')" class="py-3 px-3 text-center text-sky-300 cursor-pointer hover:bg-gray-800/80 transition">Blitz <span class="sort-ind text-[10px]" data-col="cc_blitz"></span></th>
+              <th onclick="sortByColumn('cc_bullet')" class="py-3 px-3 text-center text-sky-300 cursor-pointer hover:bg-gray-800/80 transition">Bullet <span class="sort-ind text-[10px]" data-col="cc_bullet"></span></th>
+              <th onclick="sortByColumn('cc_avg')" class="py-3 px-3 text-center text-sky-200 bg-sky-950/20 font-bold border-l border-gray-800/80 cursor-pointer hover:bg-sky-900/30 transition">Avg <span class="sort-ind text-[10px]" data-col="cc_avg"></span></th>
 
               <!-- Lichess (Rapid, Blitz, Bullet, Avg) -->
-              <th onclick="sortByColumn('li_rapid')" class="py-3 px-3 text-center text-emerald-300 cursor-pointer hover:bg-gray-800/80 transition" title="اضغط للترتيب حسب Lichess Rapid">Rapid <span class="sort-ind text-[10px]" data-col="li_rapid"></span></th>
-              <th onclick="sortByColumn('li_blitz')" class="py-3 px-3 text-center text-emerald-300 cursor-pointer hover:bg-gray-800/80 transition" title="اضغط للترتيب حسب Lichess Blitz">Blitz <span class="sort-ind text-[10px]" data-col="li_blitz"></span></th>
-              <th onclick="sortByColumn('li_bullet')" class="py-3 px-3 text-center text-emerald-300 cursor-pointer hover:bg-gray-800/80 transition" title="اضغط للترتيب حسب Lichess Bullet">Bullet <span class="sort-ind text-[10px]" data-col="li_bullet"></span></th>
-              <th onclick="sortByColumn('li_avg')" class="py-3 px-3 text-center text-emerald-200 bg-emerald-950/20 font-bold border-l border-gray-800/80 cursor-pointer hover:bg-emerald-900/30 transition" title="اضغط للترتيب حسب متوسط Lichess">Avg <span class="sort-ind text-[10px]" data-col="li_avg"></span></th>
+              <th onclick="sortByColumn('li_rapid')" class="py-3 px-3 text-center text-emerald-300 cursor-pointer hover:bg-gray-800/80 transition">Rapid <span class="sort-ind text-[10px]" data-col="li_rapid"></span></th>
+              <th onclick="sortByColumn('li_blitz')" class="py-3 px-3 text-center text-emerald-300 cursor-pointer hover:bg-gray-800/80 transition">Blitz <span class="sort-ind text-[10px]" data-col="li_blitz"></span></th>
+              <th onclick="sortByColumn('li_bullet')" class="py-3 px-3 text-center text-emerald-300 cursor-pointer hover:bg-gray-800/80 transition">Bullet <span class="sort-ind text-[10px]" data-col="li_bullet"></span></th>
+              <th onclick="sortByColumn('li_avg')" class="py-3 px-3 text-center text-emerald-200 bg-emerald-950/20 font-bold border-l border-gray-800/80 cursor-pointer hover:bg-emerald-900/30 transition">Avg <span class="sort-ind text-[10px]" data-col="li_avg"></span></th>
 
               <!-- FIDE (Classic, Rapid, Blitz, Avg) -->
-              <th onclick="sortByColumn('fide_classic')" class="py-3 px-3 text-center text-amber-300 cursor-pointer hover:bg-gray-800/80 transition" title="اضغط للترتيب حسب FIDE Classic">Classic <span class="sort-ind text-[10px]" data-col="fide_classic"></span></th>
-              <th onclick="sortByColumn('fide_rapid')" class="py-3 px-3 text-center text-amber-300 cursor-pointer hover:bg-gray-800/80 transition" title="اضغط للترتيب حسب FIDE Rapid">Rapid <span class="sort-ind text-[10px]" data-col="fide_rapid"></span></th>
-              <th onclick="sortByColumn('fide_blitz')" class="py-3 px-3 text-center text-amber-300 cursor-pointer hover:bg-gray-800/80 transition" title="اضغط للترتيب حسب FIDE Blitz">Blitz <span class="sort-ind text-[10px]" data-col="fide_blitz"></span></th>
-              <th onclick="sortByColumn('fide_avg')" class="py-3 px-3 text-center text-amber-200 bg-amber-950/20 font-bold cursor-pointer hover:bg-amber-900/30 transition" title="اضغط للترتيب حسب متوسط FIDE">Avg <span class="sort-ind text-[10px]" data-col="fide_avg"></span></th>
+              <th onclick="sortByColumn('fide_classic')" class="py-3 px-3 text-center text-amber-300 cursor-pointer hover:bg-gray-800/80 transition">Classic <span class="sort-ind text-[10px]" data-col="fide_classic"></span></th>
+              <th onclick="sortByColumn('fide_rapid')" class="py-3 px-3 text-center text-amber-300 cursor-pointer hover:bg-gray-800/80 transition">Rapid <span class="sort-ind text-[10px]" data-col="fide_rapid"></span></th>
+              <th onclick="sortByColumn('fide_blitz')" class="py-3 px-3 text-center text-amber-300 cursor-pointer hover:bg-gray-800/80 transition">Blitz <span class="sort-ind text-[10px]" data-col="fide_blitz"></span></th>
+              <th onclick="sortByColumn('fide_avg')" class="py-3 px-3 text-center text-amber-200 bg-amber-950/20 font-bold cursor-pointer hover:bg-amber-900/30 transition">Avg <span class="sort-ind text-[10px]" data-col="fide_avg"></span></th>
             </tr>
           </thead>
           <tbody id="leaderboard-tbody" class="divide-y divide-gray-800/70 text-sm">
@@ -284,10 +306,10 @@
       <!-- Legend Footer -->
       <div class="bg-[#0d1117]/80 border-t border-gray-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-400">
         <div class="flex flex-wrap items-center gap-4">
-          <span class="inline-flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 font-mono text-[10px]">2/3</span> عدد الفروع المتاحة والمحتسبة في المتوسط</span>
+          <span class="inline-flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 font-mono text-[10px]">🏔️ Peak</span> أعلى تقييم تاريخي وصله اللاعب</span>
+          <span class="inline-flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 text-[10px]">🔥 قريب من البيك</span> الفارق عن القمة أقل من 25 نقطة</span>
           <span class="inline-flex items-center gap-1.5"><span class="text-amber-400 font-mono font-bold">?</span> تقييم مؤقت (Provisional)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="text-emerald-400 font-mono font-bold">▲ +14</span> تغير التقييم منذ فتح الصفحة</span>
-          <span class="inline-flex items-center gap-1.5 text-sky-400">💡 اضغط على عنوان أي عمود للترتيب المباشر</span>
+          <span class="inline-flex items-center gap-1.5 text-sky-400">💡 اضغط على اسم أي لاعب لعرض بطاقته التفصيلية</span>
         </div>
         <div class="text-gray-500">
           وضع المشاهدة للجميع • التعديل متاح للمشرف فقط
@@ -296,6 +318,57 @@
     </section>
 
   </main>
+
+  <!-- Player Detail & Peak Profile Modal -->
+  <div id="player-profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-[#161b22] border border-gray-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-4 bg-[#0d1117] border-b border-gray-800 flex items-center justify-between">
+        <div id="profile-modal-header" class="flex items-center gap-3">
+          <!-- Populated dynamically -->
+        </div>
+        <button onclick="closePlayerProfileModal()" class="p-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="profile-modal-body" class="p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Head-to-Head Compare Modal -->
+  <div id="compare-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-[#161b22] border border-gray-800 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-4 bg-[#0d1117] border-b border-gray-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚔️</span>
+          <h2 class="text-base font-extrabold text-white">مقارنة مباشرة بين لاعبين (Live &amp; All-Time Peaks)</h2>
+        </div>
+        <button onclick="closeCompareModal()" class="p-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-sky-400 font-bold mb-1.5">اللاعب الأول</label>
+            <select id="compare-player-1" onchange="renderCompareTable()" class="w-full bg-[#0d1117] border border-gray-700 focus:border-sky-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-amber-400 font-bold mb-1.5">اللاعب الثاني</label>
+            <select id="compare-player-2" onchange="renderCompareTable()" class="w-full bg-[#0d1117] border border-gray-700 focus:border-amber-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-white"></select>
+          </div>
+        </div>
+        <div id="compare-result-container">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Admin PIN Login Modal ("دخول المشرف 🔒") -->
   <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -417,7 +490,7 @@
         <!-- Roster List -->
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-gray-200">الأعضاء المسجلون حالياً (<span id="modal-roster-count">40</span>)</h3>
+            <h3 class="text-sm font-bold text-gray-200">الأعضاء المسجلون حالياً (<span id="modal-roster-count">42</span>)</h3>
             <button type="button" onclick="downloadUpdatedHtmlFile()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-300 text-xs font-bold transition cursor-pointer">
               ⬇️ تنزيل ملف index.html محدث بالقائمة الحالية
             </button>
@@ -448,7 +521,7 @@
         <div class="bg-emerald-950/20 border border-emerald-500/30 rounded-xl p-4 space-y-2.5">
           <h3 class="text-sm font-bold text-emerald-400">تصدير ملف الموقع المستقل (Standalone index.html)</h3>
           <p class="text-xs text-gray-300 leading-relaxed">
-            عند إضافة أو حذف أعضاء مستقبلاً، اضغط هنا لتنزيل نسخة محدثة من ملف <code class="font-mono text-emerald-300">index.html</code> تحتوي على القائمة الجديدة مدمجة بداخلها، لرفعها مباشرة على GitHub Pages أو Netlify أو Vercel.
+            بعد إضافة أو حذف أي أعضاء، اضغط هنا لتنزيل نسخة محدثة من ملف <code class="font-mono text-emerald-300">index.html</code> تحتوي على القائمة الجديدة مدمجة بداخلها بشكل دائم، لرفعها مباشرة على الاستضافة.
           </p>
           <button type="button" onclick="downloadUpdatedHtmlFile()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-lg shadow-emerald-950/50 cursor-pointer">
             ⬇️ تنزيل ملف index.html محدث الآن
@@ -474,10 +547,10 @@
           </div>
         </div>
 
-        <!-- JSON Export / Import Backup & Reset to Original 40 -->
+        <!-- JSON Export / Import Backup & Reset to Original Roster -->
         <div class="bg-[#0d1117] border border-gray-800 rounded-xl p-4 space-y-3">
-          <h3 class="text-sm font-bold text-sky-400">النسخ الاحتياطي (JSON) واستعادة القائمة الأصلية (40 عضواً)</h3>
-          <p class="text-xs text-gray-400">انسخ كود JSON لحفظه، أو الصق نسخة احتياطية سابقة لاستعادتها، أو أعد القائمة إلى الـ 40 عضواً الأصليين.</p>
+          <h3 class="text-sm font-bold text-sky-400">النسخ الاحتياطي (JSON) واستعادة القائمة الأساسية (42 عضواً)</h3>
+          <p class="text-xs text-gray-400">انسخ كود JSON لحفظه، أو الصق نسخة احتياطية سابقة لاستعادتها، أو أعد القائمة إلى الـ 42 عضواً الأساسيين.</p>
           <div class="flex flex-wrap items-center gap-2.5">
             <button type="button" onclick="exportJsonBackup()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer">
               نسخ النسخة الاحتياطية (JSON) للحافظة
@@ -486,12 +559,12 @@
               استيراد JSON من مربع النص أعلاه
             </button>
             <button type="button" onclick="requestResetToOriginal40()" class="px-4 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/40 text-rose-200 text-xs font-bold transition cursor-pointer">
-              إعادة ضبط إلى الـ 40 عضواً الأصليين
+              إعادة ضبط إلى القائمة الأساسية (42 عضواً)
             </button>
           </div>
-          <!-- Inline confirmation bar (No confirm()/alert() used) -->
+          <!-- Inline confirmation bar -->
           <div id="reset-40-confirm-box" class="hidden items-center justify-between gap-3 bg-rose-950/40 border border-rose-500/40 rounded-xl p-3 text-xs text-rose-200">
-            <span>هل أنت متأكد من إعادة القائمة إلى الـ 40 عضواً الأصليين؟</span>
+            <span>هل أنت متأكد من إعادة القائمة إلى الـ 42 عضواً الأساسيين؟</span>
             <div class="flex items-center gap-2 shrink-0">
               <button type="button" onclick="executeResetToOriginal40()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer">نعم، تأكيد</button>
               <button type="button" onclick="cancelResetToOriginal40()" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold cursor-pointer">إلغاء</button>
@@ -520,11 +593,11 @@
     </div>
   </div>
 
-  <!-- Live Chess Group Ratings Application Script -->
+  <!-- Live Chess Group Ratings & Peaks Application Script -->
   <script>
     /**
      * =========================================================================
-     * 1. HARDCODED 40-PLAYER DEFAULT ROSTER (PERMANENTLY BAKED INTO SOURCE)
+     * 1. HARDCODED 42-PLAYER ROSTER (PERMANENTLY BAKED INTO SOURCE)
      * =========================================================================
      */
     const DEFAULT_PLAYERS = [
@@ -540,7 +613,7 @@
       {"id":"player_1795183400249","name":"Ahmed Elmogy","chessCom":"Ahmed_Elmogy","lichess":"Ahmed_Elmogy","fideId":"54267293","fideManual":{"standard":null,"rapid":1728,"blitz":null},"createdAt":1795183400249},
       {"id":"player_2","name":"Ali Ayman","chessCom":"RisingAA","lichess":"AliAyman127","fideId":"54260647","fideManual":{"standard":1961,"blitz":1942,"rapid":2075},"createdAt":1795260624151},
       {"id":"player_1795260884955","name":"Abdelrahman Samir","chessCom":"Skellig_505","lichess":"Skellig_505","fideId":"","fideManual":{"standard":null,"rapid":null,"blitz":null},"createdAt":1795260884955},
-      {"id":"player_1795261097342","name":"Mostafa Khaled","chessCom":"Mostafa-K7aled","lichess":"Mostafak7aled","fideId":"","fideManual":{"blitz":null,"rapid":null,"standard":null},"createdAt":1795261097342},
+      {"id":"player_1795261097342","name":"Mostafa Khaled","chessCom":"Mostafa-K7aled","lichess":"Mostafak7aled","fideId":"555005152","fideManual":{"blitz":null,"rapid":null,"standard":null},"createdAt":1795261097342},
       {"id":"player_1795261233887","name":"Abdelrahman Anwar","chessCom":"kingkira2","lichess":"kingkira2","fideId":"555023614","fideManual":{"rapid":1670,"standard":null,"blitz":null},"createdAt":1795261233887},
       {"id":"player_1795261287881","name":"Adham Tosson","chessCom":"adham_333","lichess":"Adham_3333","fideId":"","fideManual":{"standard":null,"blitz":null,"rapid":null},"createdAt":1795261287881},
       {"id":"player_1795261347163","name":"omar Rashad","chessCom":"omarrashad_2","lichess":"Iconicomar_7","fideId":"","fideManual":{"standard":null,"blitz":null,"rapid":null},"createdAt":1795261347163},
@@ -555,9 +628,9 @@
       {"id":"player_1795262681496","name":"Mmahmud Samy","chessCom":"GMmahmud","lichess":"gmsamy2","fideId":"54267994","fideManual":{"standard":1915,"rapid":1909,"blitz":1919},"createdAt":1795262681496},
       {"id":"player_1795262799817","name":"Ahmed Yousef","chessCom":"CrounlessGm","lichess":"DelltaZero","fideId":"54283647","fideManual":{"blitz":null,"rapid":1758,"standard":1725},"createdAt":1795262799817},
       {"id":"player_1795263048825","name":"Kareem Osama","chessCom":"Kareem_Osama2007","lichess":"Kareem_Osama2007","fideId":"54248205","fideManual":{"standard":1849,"blitz":2008,"rapid":2046},"createdAt":1795263048825},
-      {"id":"player_1795263190957","name":"Zyad El-Mowafy","chessCom":"MRZZ_chess","lichess":"MRZZ25","fideId":"555007031","fideManual":{"blitz":1581,"rapid":1630,"standard":null},"createdAt":1795263190957},
+      {"id":"player_1795263190957","name":"Zyad El-Mowafy","chessCom":"MRZZ_chess","lichess":"MRZZ_chess","fideId":"555007031","fideManual":{"blitz":1581,"rapid":1630,"standard":null},"createdAt":1795263190957},
       {"id":"player_1795263271432","name":"Montaser","chessCom":"the_0_prepsguy","lichess":"montaser7","fideId":"","fideManual":{"rapid":null,"blitz":null,"standard":null},"createdAt":1795263271432},
-      {"id":"player_1795263656956","name":"Burhan Fadil","chessCom":"Brhanof_Fm","lichess":"pp1zr1","fideId":"4848713","fideManual":{"rapid":1929,"blitz":null,"standard":1788},"createdAt":1795263656956},
+      {"id":"player_1795263656956","name":"Burhan Fadil","chessCom":"cm_brhanof","lichess":"pp1zr1","fideId":"4848713","fideManual":{"rapid":1929,"blitz":null,"standard":1788},"createdAt":1795263656956},
       {"id":"player_1795268236139","name":"Keroles Hesham","chessCom":"KerolesHesham","lichess":"kerolesHesham","fideId":"555001130","fideManual":{"standard":null,"blitz":null,"rapid":1597},"createdAt":1795268236139},
       {"id":"player_1795268284926","name":"Ahmed Saad","chessCom":"Ahmed_Saad_X7","lichess":"AHMED_SAAD_2024","fideId":"","fideManual":{"rapid":null,"blitz":null,"standard":null},"createdAt":1795268284926},
       {"id":"player_1795268364736","name":"Hossam Walid","chessCom":"Liverpool556","lichess":"chessbase16_theory","fideId":"10699384","fideManual":{"standard":1781,"rapid":1884,"blitz":1893},"createdAt":1795268364736},
@@ -567,15 +640,17 @@
       {"id":"player_1795271262727","name":"Ahmed Waleed","chessCom":"HikaruMakarona","lichess":"HikaruMakarona","fideId":"","fideManual":{"rapid":null,"standard":null,"blitz":null},"createdAt":1795271262727},
       {"id":"player_1795271345364","name":"Anas Yasser","chessCom":"Anas-Elvanan","lichess":"AnasYasser123","fideId":"","fideManual":{"standard":null,"blitz":null,"rapid":null},"createdAt":1795271345364},
       {"id":"player_1795271675522","name":"Youssef Ghazi","chessCom":"y0uSSeF_GHAZI","lichess":"Y_aboghazi","fideId":"","fideManual":{"standard":null,"blitz":null,"rapid":null},"createdAt":1795271675522},
-      {"id":"player_1795278037423","name":"Abdalluh Khaled","chessCom":"ABDALLUHKHZXC","lichess":"abdalluhkh","fideId":"","fideManual":{"standard":null,"blitz":null,"rapid":null},"createdAt":1795278037423}
+      {"id":"player_1795278037423","name":"Abdalluh Khaled","chessCom":"ABDALLUHKHZXC","lichess":"abdalluhkh","fideId":"","fideManual":{"standard":null,"blitz":null,"rapid":null},"createdAt":1795278037423},
+      {"id":"player_1795280000001","name":"Mina Sherif","chessCom":"Dr_MinaSherif","lichess":"","fideId":"54222885","fideManual":{"standard":null,"blitz":null,"rapid":null},"createdAt":1795280000001},
+      {"id":"player_1795280000002","name":"0mar Yasser","chessCom":"0maryassersoliman","lichess":"omar11223344556677","fideId":"","fideManual":{"standard":null,"blitz":null,"rapid":null},"createdAt":1795280000002}
     ];
 
     /**
      * =========================================================================
-     * 2. STORAGE KEYS, ADMIN PIN & 14 LEADERBOARD VIEWS
+     * 2. STORAGE KEYS, ADMIN PIN & LEADERBOARD VIEWS (INCLUDING PEAKS)
      * =========================================================================
      */
-    const ROSTER_STORAGE_KEY = 'live_chess_group_roster_v3';
+    const ROSTER_STORAGE_KEY = 'live_chess_group_roster_v5';
     const PIN_STORAGE_KEY = 'live_chess_group_admin_pin_v2';
     const SETTINGS_PREF_KEY = 'live_chess_prefs_v2';
     const DEFAULT_ADMIN_PIN = '1412';
@@ -590,7 +665,38 @@
             id: 'all_table',
             label: 'الجدول الشامل (الكل)',
             colTitle: 'متوسط الكل (6)',
-            desc: 'عرض شامل لجميع تقييمات Chess.com و Lichess و FIDE جنباً إلى جنب مرتبة حسب المتوسط العام'
+            desc: 'عرض شامل لجميع تقييمات Chess.com و Lichess و FIDE مرتبة حسب المتوسط العام'
+          }
+        ]
+      },
+      {
+        id: 'peaks_board',
+        label: 'قائمة البيك (Peaks)',
+        icon: '🏔️',
+        tabs: [
+          {
+            id: 'max_peak_all',
+            label: 'أعلى بيك مطلق (All-Time Max)',
+            colTitle: 'أعلى بيك مطلق',
+            desc: 'ترتيب الأعضاء حسب أعلى قمة تاريخية وصل إليها كل لاعب في أي فرع على Chess.com أو Lichess'
+          },
+          {
+            id: 'peak_all_avg',
+            label: 'متوسط البيك العام (6)',
+            colTitle: 'متوسط البيك (6)',
+            desc: 'متوسط أعلى بيك تاريخي وصله اللاعب عبر الفروع الستة (Chess.com + Lichess)'
+          },
+          {
+            id: 'peak_cc_max',
+            label: 'أعلى بيك Chess.com',
+            colTitle: 'أعلى بيك CC',
+            desc: 'أعلى قمة تاريخية للاعب على موقع Chess.com (Rapid / Blitz / Bullet)'
+          },
+          {
+            id: 'peak_li_max',
+            label: 'أعلى بيك Lichess',
+            colTitle: 'أعلى بيك LI',
+            desc: 'أعلى قمة تاريخية للاعب على موقع Lichess (Rapid / Blitz / Bullet)'
           }
         ]
       },
@@ -630,9 +736,9 @@
         label: 'Chess.com',
         icon: '♟️',
         tabs: [
-          { id: 'cc_rapid', label: 'Rapid', colTitle: 'Chess.com Rapid', desc: 'الترتيب الحي لتقييم Rapid على Chess.com' },
-          { id: 'cc_blitz', label: 'Blitz', colTitle: 'Chess.com Blitz', desc: 'الترتيب الحي لتقييم Blitz على Chess.com' },
-          { id: 'cc_bullet', label: 'Bullet', colTitle: 'Chess.com Bullet', desc: 'الترتيب الحي لتقييم Bullet على Chess.com' }
+          { id: 'cc_rapid', label: 'Rapid', colTitle: 'Chess.com Rapid', desc: 'الترتيب لتقييم Rapid على Chess.com' },
+          { id: 'cc_blitz', label: 'Blitz', colTitle: 'Chess.com Blitz', desc: 'الترتيب لتقييم Blitz على Chess.com' },
+          { id: 'cc_bullet', label: 'Bullet', colTitle: 'Chess.com Bullet', desc: 'الترتيب لتقييم Bullet على Chess.com' }
         ]
       },
       {
@@ -640,9 +746,9 @@
         label: 'Lichess',
         icon: '♞',
         tabs: [
-          { id: 'li_rapid', label: 'Rapid', colTitle: 'Lichess Rapid', desc: 'الترتيب الحي لتقييم Rapid على Lichess' },
-          { id: 'li_blitz', label: 'Blitz', colTitle: 'Lichess Blitz', desc: 'الترتيب الحي لتقييم Blitz على Lichess' },
-          { id: 'li_bullet', label: 'Bullet', colTitle: 'Lichess Bullet', desc: 'الترتيب الحي لتقييم Bullet على Lichess' }
+          { id: 'li_rapid', label: 'Rapid', colTitle: 'Lichess Rapid', desc: 'الترتيب لتقييم Rapid على Lichess' },
+          { id: 'li_blitz', label: 'Blitz', colTitle: 'Lichess Blitz', desc: 'الترتيب لتقييم Blitz على Lichess' },
+          { id: 'li_bullet', label: 'Bullet', colTitle: 'Lichess Bullet', desc: 'الترتيب لتقييم Bullet على Lichess' }
         ]
       },
       {
@@ -659,8 +765,10 @@
 
     const appState = {
       roster: [],
-      ratings: {},
+      ratings: {},        // Current Live Ratings
+      peaks: {},          // All-Time Peak Ratings
       baselineRatings: {},
+      ratingDisplayMode: 'current', // 'current' | 'peak'
       activeCategoryId: 'master_table',
       activeViewId: 'all_table',
       customSortCol: null,
@@ -676,11 +784,10 @@
 
     /**
      * =========================================================================
-     * 3. INITIALIZATION & LOCALSTORAGE PERSISTENCE (v2)
+     * 3. INITIALIZATION & LOCALSTORAGE PERSISTENCE
      * =========================================================================
      */
     function initApp() {
-      // Load saved Admin PIN if changed
       try {
         const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
         if (savedPin && savedPin.trim().length >= 4) {
@@ -688,7 +795,6 @@
         }
       } catch (e) {}
 
-      // Load UI preference
       try {
         const prefs = JSON.parse(localStorage.getItem(SETTINGS_PREF_KEY) || '{}');
         if (typeof prefs.includeProvisional === 'boolean') {
@@ -697,7 +803,6 @@
         }
       } catch (e) {}
 
-      // Load Roster from v2 localStorage or initialize cleanly with all 40 DEFAULT_PLAYERS
       try {
         const savedRosterRaw = localStorage.getItem(ROSTER_STORAGE_KEY);
         if (savedRosterRaw) {
@@ -716,7 +821,6 @@
         appState.roster = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
       }
 
-      // Immediately seed FIDE baseline ratings from fideManual so they appear instantaneously
       appState.roster.forEach(p => {
         ensurePlayerRatingStruct(p.id);
         applyManualFideBaseline(p);
@@ -747,20 +851,31 @@
           fide: { standard: null, rapid: null, blitz: null }
         };
       }
+      if (!appState.peaks[playerId]) {
+        appState.peaks[playerId] = {
+          cc: { rapid: null, blitz: null, bullet: null },
+          li: { rapid: null, blitz: null, bullet: null },
+          fide: { standard: null, rapid: null, blitz: null }
+        };
+      }
     }
 
     function applyManualFideBaseline(player) {
       if (!player.fideManual) return;
       ensurePlayerRatingStruct(player.id);
       const f = appState.ratings[player.id].fide;
+      const fp = appState.peaks[player.id].fide;
       if (typeof player.fideManual.standard === 'number') {
         f.standard = { rating: Number(player.fideManual.standard), prov: false };
+        fp.standard = { rating: Math.max(fp.standard?.rating || 0, Number(player.fideManual.standard)), prov: false };
       }
       if (typeof player.fideManual.rapid === 'number') {
         f.rapid = { rating: Number(player.fideManual.rapid), prov: false };
+        fp.rapid = { rating: Math.max(fp.rapid?.rating || 0, Number(player.fideManual.rapid)), prov: false };
       }
       if (typeof player.fideManual.blitz === 'number') {
         f.blitz = { rating: Number(player.fideManual.blitz), prov: false };
+        fp.blitz = { rating: Math.max(fp.blitz?.rating || 0, Number(player.fideManual.blitz)), prov: false };
       }
     }
 
@@ -852,7 +967,7 @@
 
     /**
      * =========================================================================
-     * 5. LIVE API FETCHING ENGINE (LICHESS BULK, CHESS.COM STAGGERED, FIDE)
+     * 5. LIVE API FETCHING ENGINE (CURRENT + ALL-TIME PEAKS)
      * =========================================================================
      */
     function setProgress(percent) {
@@ -872,11 +987,12 @@
 
       spinner.classList.add('animate-spin');
       statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
-      statusMsg.textContent = `جاري تحديث ${totalCount} لاعباً...`;
+      statusMsg.textContent = `جاري تحديث ${totalCount} لاعباً والبيك التاريخي...`;
       setProgress(15);
 
       setPlatformPill('pill-chesscom', 'loading', '⏳');
       setPlatformPill('pill-lichess', 'loading', '⏳');
+      setPlatformPill('pill-peaks', 'loading', '⏳');
       setPlatformPill('pill-fide', 'loading', '⏳');
 
       appState.roster.forEach(p => {
@@ -884,7 +1000,7 @@
         applyManualFideBaseline(p);
       });
 
-      // Step 1: Bulk fetch Lichess immediately (1 request for all 40 users)
+      // Step 1: Bulk fetch Lichess immediately (1 request for all users)
       const liPromise = fetchLichessLive().then(ok => {
         setPlatformPill('pill-lichess', ok ? 'ok' : 'warn', ok ? '✓' : '!');
         setProgress(35);
@@ -893,9 +1009,9 @@
         return ok;
       });
 
-      // Step 2: Batched concurrent Chess.com fetch (batches of 6 with 350ms stagger)
+      // Step 2: Batched concurrent Chess.com fetch (extracts both current AND all-time best.rating!)
       const ccPromise = fetchChessComLive((completed, total) => {
-        const pct = 35 + Math.round((completed / Math.max(1, total)) * 55);
+        const pct = 35 + Math.round((completed / Math.max(1, total)) * 50);
         setProgress(pct);
         statusMsg.textContent = `جاري تحديث ${totalCount} لاعباً... (${completed}/${total} Chess.com)`;
         renderSummaryCards();
@@ -905,13 +1021,20 @@
         return ok;
       });
 
-      // Step 3: FIDE Live check (preserving fideManual baseline)
+      // Step 3: FIDE Live check
       const fidePromise = fetchFideLive().then(ok => {
         setPlatformPill('pill-fide', ok ? 'ok' : 'warn', ok ? '✓' : '!');
         return ok;
       });
 
       await Promise.all([liPromise, ccPromise, fidePromise]);
+
+      // Step 4: Background fetch Lichess exact All-Time Peaks via /api/user/{user}/perf/{mode}
+      fetchLichessAllTimePeaks().then(ok => {
+        setPlatformPill('pill-peaks', ok ? 'ok' : 'warn', ok ? '✓' : '!');
+        renderSummaryCards();
+        renderLeaderboard();
+      });
 
       setProgress(100);
 
@@ -930,7 +1053,7 @@
       renderLeaderboard();
 
       if (isManual) {
-        showToast(`تم تحديث التقييمات الحية لـ ${totalCount} لاعباً بنجاح!`, 'success');
+        showToast(`تم تحديث التقييمات الحية والبيك لـ ${totalCount} لاعباً بنجاح!`, 'success');
       }
     }
 
@@ -954,7 +1077,7 @@
     }
 
     /**
-     * Chess.com Live API: Batches of 6 with 350ms stagger to prevent HTTP 429
+     * Chess.com Live API: Extracts BOTH current rating AND best.rating (All-Time Peak) in 1 request!
      */
     async function fetchChessComLive(onBatchProgress) {
       const players = appState.roster.filter(p => p.chessCom && p.chessCom.trim() !== '');
@@ -977,27 +1100,28 @@
 
             ensurePlayerRatingStruct(player.id);
             const target = appState.ratings[player.id].cc;
+            const peakTarget = appState.peaks[player.id].cc;
 
-            const rapidVal = data.chess_rapid?.last?.rating;
-            if (typeof rapidVal === 'number') {
-              const games = (data.chess_rapid.record?.win || 0) + (data.chess_rapid.record?.loss || 0) + (data.chess_rapid.record?.draw || 0);
-              const isProv = (data.chess_rapid.last.rd && data.chess_rapid.last.rd > 110) || games < 5;
-              target.rapid = { rating: rapidVal, prov: Boolean(isProv) };
-            }
+            const modes = [
+              { key: 'rapid', obj: data.chess_rapid },
+              { key: 'blitz', obj: data.chess_blitz },
+              { key: 'bullet', obj: data.chess_bullet }
+            ];
 
-            const blitzVal = data.chess_blitz?.last?.rating;
-            if (typeof blitzVal === 'number') {
-              const games = (data.chess_blitz.record?.win || 0) + (data.chess_blitz.record?.loss || 0) + (data.chess_blitz.record?.draw || 0);
-              const isProv = (data.chess_blitz.last.rd && data.chess_blitz.last.rd > 110) || games < 5;
-              target.blitz = { rating: blitzVal, prov: Boolean(isProv) };
-            }
+            modes.forEach(({ key, obj }) => {
+              const curVal = obj?.last?.rating;
+              if (typeof curVal === 'number') {
+                const games = (obj.record?.win || 0) + (obj.record?.loss || 0) + (obj.record?.draw || 0);
+                const isProv = (obj.last.rd && obj.last.rd > 110) || games < 5;
+                target[key] = { rating: curVal, prov: Boolean(isProv) };
 
-            const bulletVal = data.chess_bullet?.last?.rating;
-            if (typeof bulletVal === 'number') {
-              const games = (data.chess_bullet.record?.win || 0) + (data.chess_bullet.record?.loss || 0) + (data.chess_bullet.record?.draw || 0);
-              const isProv = (data.chess_bullet.last.rd && data.chess_bullet.last.rd > 110) || games < 5;
-              target.bullet = { rating: bulletVal, prov: Boolean(isProv) };
-            }
+                // Extract All-Time Peak from best.rating (or fallback to current if higher)
+                const bestVal = obj?.best?.rating;
+                const peakRating = (typeof bestVal === 'number' && bestVal >= curVal) ? bestVal : curVal;
+                const bestDate = obj?.best?.date ? new Date(obj.best.date * 1000).toLocaleDateString('en-GB') : null;
+                peakTarget[key] = { rating: peakRating, prov: Boolean(isProv), date: bestDate };
+              }
+            });
 
             return true;
           })
@@ -1085,6 +1209,7 @@
 
         ensurePlayerRatingStruct(player.id);
         const target = appState.ratings[player.id].li;
+        const peakTarget = appState.peaks[player.id].li;
 
         ['rapid', 'blitz', 'bullet'].forEach(mode => {
           const perf = u.perfs[mode];
@@ -1093,11 +1218,71 @@
               rating: perf.rating,
               prov: Boolean(perf.prov)
             };
+            if (!peakTarget[mode] || perf.rating > peakTarget[mode].rating) {
+              peakTarget[mode] = {
+                rating: perf.rating,
+                prov: Boolean(perf.prov)
+              };
+            }
           }
         });
       });
 
       return anySuccess;
+    }
+
+    /**
+     * Lichess All-Time Peaks: Fetches exact highest rating from /api/user/{username}/perf/{mode}
+     */
+    async function fetchLichessAllTimePeaks() {
+      const players = appState.roster.filter(p => p.lichess && p.lichess.trim() !== '');
+      if (players.length === 0) return true;
+
+      let anyPeakFetched = false;
+      const BATCH_SIZE = 4;
+
+      for (let i = 0; i < players.length; i += BATCH_SIZE) {
+        const batch = players.slice(i, i + BATCH_SIZE);
+        await Promise.allSettled(
+          batch.map(async (player) => {
+            const cleanUser = player.lichess.trim();
+            ensurePlayerRatingStruct(player.id);
+            const curLi = appState.ratings[player.id].li;
+            const peakLi = appState.peaks[player.id].li;
+
+            const activeModes = ['rapid', 'blitz', 'bullet'].filter(m => curLi[m] && typeof curLi[m].rating === 'number');
+            await Promise.allSettled(
+              activeModes.map(async (mode) => {
+                const res = await fetch(`https://lichess.org/api/user/${encodeURIComponent(cleanUser)}/perf/${mode}`, {
+                  headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                const highestPoint = data?.stat?.highest;
+                const peakVal = highestPoint?.int;
+                if (typeof peakVal === 'number') {
+                  anyPeakFetched = true;
+                  const finalPeak = Math.max(peakVal, curLi[mode].rating);
+                  const dateStr = highestPoint?.at ? new Date(highestPoint.at).toLocaleDateString('en-GB') : null;
+                  peakLi[mode] = {
+                    rating: finalPeak,
+                    prov: curLi[mode].prov,
+                    date: dateStr
+                  };
+                }
+              })
+            );
+          })
+        );
+        if (i + BATCH_SIZE < players.length) {
+          await sleep(300);
+        }
+      }
+
+      return anyPeakFetched || appState.roster.some(p => {
+        const pk = appState.peaks[p.id]?.cc;
+        return pk && (pk.rapid || pk.blitz || pk.bullet);
+      });
     }
 
     /**
@@ -1126,16 +1311,25 @@
               const fetched = await fetchSingleFideWithRace(fideId);
               ensurePlayerRatingStruct(player.id);
               const target = appState.ratings[player.id].fide;
+              const peakTarget = appState.peaks[player.id].fide;
 
-              if (fetched.standard) target.standard = { rating: fetched.standard, prov: false };
-              if (fetched.rapid) target.rapid = { rating: fetched.rapid, prov: false };
-              if (fetched.blitz) target.blitz = { rating: fetched.blitz, prov: false };
+              if (fetched.standard) {
+                target.standard = { rating: fetched.standard, prov: false };
+                peakTarget.standard = { rating: Math.max(peakTarget.standard?.rating || 0, fetched.standard), prov: false };
+              }
+              if (fetched.rapid) {
+                target.rapid = { rating: fetched.rapid, prov: false };
+                peakTarget.rapid = { rating: Math.max(peakTarget.rapid?.rating || 0, fetched.rapid), prov: false };
+              }
+              if (fetched.blitz) {
+                target.blitz = { rating: fetched.blitz, prov: false };
+                peakTarget.blitz = { rating: Math.max(peakTarget.blitz?.rating || 0, fetched.blitz), prov: false };
+              }
 
               if (fetched.standard || fetched.rapid || fetched.blitz) {
                 anyLiveOrBaseline = true;
               }
             } catch (err) {
-              // Keep fideManual baseline intact
               applyManualFideBaseline(player);
             }
           })
@@ -1242,7 +1436,7 @@
 
     /**
      * =========================================================================
-     * 7. AVERAGES, RANKINGS, COLUMN SORTING & POINT GAPS ENGINE
+     * 7. AVERAGES, PEAKS, RANKINGS, COLUMN SORTING & POINT GAPS ENGINE
      * =========================================================================
      */
     function filterValidRating(entry) {
@@ -1263,11 +1457,76 @@
       };
     }
 
-    function getMetricForView(playerId, viewId, sourceMap = appState.ratings) {
+    function computeMaxPeakObject(playerId, scope = 'all') {
+      const pData = appState.peaks[playerId];
+      if (!pData) return null;
+
+      const candidates = [];
+      if (scope === 'all' || scope === 'cc') {
+        if (filterValidRating(pData.cc?.rapid)) candidates.push({ rating: pData.cc.rapid.rating, label: 'CC Rapid' });
+        if (filterValidRating(pData.cc?.blitz)) candidates.push({ rating: pData.cc.blitz.rating, label: 'CC Blitz' });
+        if (filterValidRating(pData.cc?.bullet)) candidates.push({ rating: pData.cc.bullet.rating, label: 'CC Bullet' });
+      }
+      if (scope === 'all' || scope === 'li') {
+        if (filterValidRating(pData.li?.rapid)) candidates.push({ rating: pData.li.rapid.rating, label: 'LI Rapid' });
+        if (filterValidRating(pData.li?.blitz)) candidates.push({ rating: pData.li.blitz.rating, label: 'LI Blitz' });
+        if (filterValidRating(pData.li?.bullet)) candidates.push({ rating: pData.li.bullet.rating, label: 'LI Bullet' });
+      }
+
+      if (candidates.length === 0) return null;
+      candidates.sort((a, b) => b.rating - a.rating);
+      return {
+        rating: candidates[0].rating,
+        sourceLabel: candidates[0].label,
+        isPeak: true
+      };
+    }
+
+    function isPlayerNearPeak(playerId) {
+      const cur = appState.ratings[playerId];
+      const pk = appState.peaks[playerId];
+      if (!cur || !pk) return false;
+
+      const checks = [
+        [cur.cc?.rapid, pk.cc?.rapid],
+        [cur.cc?.blitz, pk.cc?.blitz],
+        [cur.cc?.bullet, pk.cc?.bullet],
+        [cur.li?.rapid, pk.li?.rapid],
+        [cur.li?.blitz, pk.li?.blitz],
+        [cur.li?.bullet, pk.li?.bullet]
+      ];
+
+      return checks.some(([c, p]) => {
+        const vc = filterValidRating(c);
+        const vp = filterValidRating(p);
+        if (!vc || !vp || vp.rating < 1000) return false;
+        return (vp.rating - vc.rating) <= 20;
+      });
+    }
+
+    function getActiveSourceMap() {
+      return appState.ratingDisplayMode === 'peak' ? appState.peaks : appState.ratings;
+    }
+
+    function getMetricForView(playerId, viewId, explicitSourceMap = null) {
+      const sourceMap = explicitSourceMap || getActiveSourceMap();
       const data = sourceMap[playerId];
+      const peakData = appState.peaks[playerId];
       if (!data) return null;
 
       switch (viewId) {
+        case 'max_peak_all':
+          return computeMaxPeakObject(playerId, 'all');
+        case 'peak_cc_max':
+          return computeMaxPeakObject(playerId, 'cc');
+        case 'peak_li_max':
+          return computeMaxPeakObject(playerId, 'li');
+        case 'peak_all_avg':
+          return peakData ? computeAverage([
+            peakData.cc?.rapid, peakData.cc?.blitz, peakData.cc?.bullet,
+            peakData.li?.rapid, peakData.li?.blitz, peakData.li?.bullet
+          ], 6) : null;
+
         case 'all_table':
         case 'all_avg':
           return computeAverage([
@@ -1301,6 +1560,29 @@
       }
     }
 
+    function setRatingDisplayMode(mode) {
+      appState.ratingDisplayMode = mode;
+      const btnCur = document.getElementById('mode-btn-current');
+      const btnPeak = document.getElementById('mode-btn-peak');
+      const hdrCc = document.getElementById('hdr-cc-mode');
+      const hdrLi = document.getElementById('hdr-li-mode');
+
+      if (mode === 'peak') {
+        btnPeak.className = 'px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-purple-600 text-white shadow-sm';
+        btnCur.className = 'px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-gray-400 hover:text-white';
+        if (hdrCc) hdrCc.textContent = '(All-Time Peak)';
+        if (hdrLi) hdrLi.textContent = '(All-Time Peak)';
+      } else {
+        btnCur.className = 'px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
+        btnPeak.className = 'px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-gray-400 hover:text-white';
+        if (hdrCc) hdrCc.textContent = '(Live)';
+        if (hdrLi) hdrLi.textContent = '(Live)';
+      }
+
+      renderNavigationTabs();
+      renderLeaderboard();
+    }
+
     function sortByColumn(colKey) {
       if (colKey === 'active') {
         appState.customSortCol = null;
@@ -1314,7 +1596,6 @@
       const effectiveSortKey = appState.customSortCol || viewId;
       const isFideOnlyView = ['fide_avg', 'fide_classic', 'fide_rapid', 'fide_blitz'].includes(viewId);
 
-      // Baseline ranks for movement delta (±)
       const baselineRanked = appState.roster
         .map(p => ({ id: p.id, metric: getMetricForView(p.id, effectiveSortKey, appState.baselineRatings) }))
         .filter(x => x.metric !== null)
@@ -1326,15 +1607,19 @@
       });
 
       let rows = appState.roster.map(player => {
-        const activeMetric = getMetricForView(player.id, viewId, appState.ratings);
-        const sortMetric = getMetricForView(player.id, effectiveSortKey, appState.ratings);
+        const activeMetric = getMetricForView(player.id, viewId);
+        const sortMetric = getMetricForView(player.id, effectiveSortKey);
         const baseMetric = getMetricForView(player.id, viewId, appState.baselineRatings);
-        const ratingDelta = (activeMetric && baseMetric) ? (activeMetric.rating - baseMetric.rating) : 0;
+        const ratingDelta = (appState.ratingDisplayMode === 'current' && activeMetric && baseMetric)
+          ? (activeMetric.rating - baseMetric.rating)
+          : 0;
+        const maxPeakObj = computeMaxPeakObject(player.id, 'all');
 
         return {
           player,
           metric: activeMetric,
           sortMetric,
+          maxPeakObj,
           ratingDelta,
           baselineRank: baselineRankMap[player.id] || null,
           rank: null,
@@ -1344,12 +1629,10 @@
         };
       });
 
-      // Exclude unrated players from FIDE-only rankings while keeping them in main overview
       if (isFideOnlyView) {
         rows = rows.filter(r => r.metric !== null);
       }
 
-      // Sort descending by sortMetric; unrated go to bottom
       rows.sort((a, b) => {
         if (a.sortMetric && b.sortMetric) return b.sortMetric.rating - a.sortMetric.rating;
         if (a.sortMetric && !b.sortMetric) return -1;
@@ -1357,7 +1640,6 @@
         return a.player.name.localeCompare(b.player.name);
       });
 
-      // Assign rank, rankDelta, gapFromLeader (#1), and gapFromAbove
       let rankCounter = 0;
       let leaderRating = null;
       let prevPlayerRating = null;
@@ -1366,7 +1648,9 @@
         if (row.sortMetric) {
           rankCounter++;
           row.rank = rankCounter;
-          row.rankDelta = row.baselineRank ? (row.baselineRank - row.rank) : 0;
+          row.rankDelta = (appState.ratingDisplayMode === 'current' && row.baselineRank)
+            ? (row.baselineRank - row.rank)
+            : 0;
 
           if (rankCounter === 1) {
             leaderRating = row.sortMetric.rating;
@@ -1396,10 +1680,11 @@
 
       primaryContainer.innerHTML = VIEW_CATEGORIES.map(cat => {
         const isActive = cat.id === appState.activeCategoryId;
+        const activeBg = cat.id === 'peaks_board' ? 'bg-purple-600 shadow-purple-950/50' : 'bg-emerald-600 shadow-emerald-950/50';
         return `
           <button onclick="selectCategory('${cat.id}')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
             isActive
-              ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/50'
+              ? `${activeBg} text-white shadow-md`
               : 'bg-[#0d1117] text-gray-400 hover:text-gray-200 hover:bg-gray-800 border border-gray-800'
           }">
             <span>${cat.icon}</span>
@@ -1425,15 +1710,21 @@
           `;
         }).join('');
       } else {
+        const modeLabel = appState.ratingDisplayMode === 'peak'
+          ? '🏔️ وضع عرض أعلى بيك تاريخي (All-Time Peaks)'
+          : `✨ العرض الافتراضي الشامل لجميع المنصات والمتوسطات (${appState.roster.length} لاعباً)`;
         subContainer.innerHTML = `
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-bold">
-            ✨ العرض الافتراضي الشامل لجميع المنصات والمتوسطات (40 لاعباً)
+            ${modeLabel}
           </span>
         `;
       }
 
       descEl.textContent = activeViewObj.desc;
-      colHeaderEl.textContent = activeViewObj.colTitle;
+      const prefix = (appState.ratingDisplayMode === 'peak' && !['max_peak_all', 'peak_all_avg', 'peak_cc_max', 'peak_li_max'].includes(activeViewObj.id))
+        ? 'بيك: '
+        : '';
+      colHeaderEl.textContent = prefix + activeViewObj.colTitle;
     }
 
     function selectCategory(catId) {
@@ -1442,6 +1733,10 @@
       const cat = VIEW_CATEGORIES.find(c => c.id === catId);
       if (cat && cat.tabs.length > 0) {
         appState.activeViewId = cat.tabs[0].id;
+      }
+      if (catId === 'peaks_board' && appState.ratingDisplayMode !== 'peak') {
+        setRatingDisplayMode('peak');
+        return;
       }
       renderNavigationTabs();
       renderLeaderboard();
@@ -1466,23 +1761,31 @@
     function renderSummaryCards() {
       const container = document.getElementById('summary-cards');
       const cards = [
-        { viewId: 'all_avg', title: 'متصدر التصنيف الشامل', accent: 'emerald', icon: '👑' },
-        { viewId: 'cc_avg', title: 'متصدر Chess.com', accent: 'sky', icon: '♟️' },
-        { viewId: 'li_avg', title: 'متصدر Lichess', accent: 'teal', icon: '♞' },
-        { viewId: 'fide_avg', title: 'متصدر FIDE الدولي', accent: 'amber', icon: '🌍' }
+        { viewId: 'all_avg', title: 'متصدر التصنيف الشامل', accent: 'emerald', icon: '👑', forceSource: appState.ratings },
+        { viewId: 'max_peak_all', title: 'ملك البيك التاريخي', accent: 'purple', icon: '🏔️', forceSource: appState.peaks },
+        { viewId: 'cc_avg', title: 'متصدر Chess.com', accent: 'sky', icon: '♟️', forceSource: appState.ratings },
+        { viewId: 'li_avg', title: 'متصدر Lichess', accent: 'teal', icon: '♞', forceSource: appState.ratings },
+        { viewId: 'fide_avg', title: 'متصدر FIDE الدولي', accent: 'amber', icon: '🌍', forceSource: appState.ratings }
       ];
 
       container.innerHTML = cards.map(c => {
-        const top = buildRankedRows(c.viewId).find(r => r.metric !== null);
+        const ranked = appState.roster
+          .map(p => ({ player: p, metric: getMetricForView(p.id, c.viewId, c.forceSource) }))
+          .filter(x => x.metric !== null)
+          .sort((a, b) => b.metric.rating - a.metric.rating);
+
+        const top = ranked[0];
 
         const borderMap = {
           emerald: 'border-emerald-500/30 hover:border-emerald-500/60',
+          purple: 'border-purple-500/35 hover:border-purple-500/70',
           sky: 'border-sky-500/30 hover:border-sky-500/60',
           teal: 'border-teal-500/30 hover:border-teal-500/60',
           amber: 'border-amber-500/30 hover:border-amber-500/60'
         };
         const textMap = {
           emerald: 'text-emerald-400',
+          purple: 'text-purple-400',
           sky: 'text-sky-400',
           teal: 'text-teal-400',
           amber: 'text-amber-400'
@@ -1490,7 +1793,12 @@
 
         const name = top ? top.player.name : 'جاري التحميل...';
         const rating = top ? top.metric.rating : '—';
-        const badge = (top && top.metric.isAvg) ? `${top.metric.count}/${top.metric.total}` : '';
+        let subInfo = '';
+        if (top && top.metric.isAvg) {
+          subInfo = `متوسط (${top.metric.count}/${top.metric.total})`;
+        } else if (top && top.metric.sourceLabel) {
+          subInfo = top.metric.sourceLabel;
+        }
 
         return `
           <div onclick="jumpToView('${c.viewId}')" class="bg-[#161b22] border ${borderMap[c.accent]} rounded-2xl p-4 flex items-center justify-between transition cursor-pointer shadow-lg">
@@ -1503,7 +1811,7 @@
             </div>
             <div class="text-left shrink-0 mr-3">
               <div class="text-xl sm:text-2xl font-extrabold tabular-nums ${textMap[c.accent]}">${rating}</div>
-              ${badge ? `<div class="text-[10px] font-mono text-gray-500 text-left">متوسط (${badge})</div>` : ''}
+              ${subInfo ? `<div class="text-[10px] font-mono text-gray-400 text-left">${escapeHTML(subInfo)}</div>` : ''}
             </div>
           </div>
         `;
@@ -1516,8 +1824,11 @@
           appState.activeCategoryId = cat.id;
           appState.activeViewId = viewId;
           appState.customSortCol = null;
-          renderNavigationTabs();
-          renderLeaderboard();
+          if (cat.id === 'peaks_board') {
+            setRatingDisplayMode('peak');
+          } else {
+            setRatingDisplayMode('current');
+          }
           break;
         }
       }
@@ -1526,8 +1837,8 @@
     function renderLeaderboard() {
       const tbody = document.getElementById('leaderboard-tbody');
       const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const sourceMap = getActiveSourceMap();
 
-      // Update sort indicator arrows
       document.querySelectorAll('.sort-ind').forEach(span => {
         span.textContent = (span.dataset.col === appState.customSortCol) ? '▼' : '';
       });
@@ -1545,7 +1856,7 @@
       if (rows.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="18" class="py-12 text-center text-gray-500 text-sm">
+            <td colspan="19" class="py-12 text-center text-gray-500 text-sm">
               لا يوجد لاعبون مصنفون في هذا التصنيف أو مطابقون لبحثك.
             </td>
           </tr>
@@ -1554,10 +1865,10 @@
       }
 
       tbody.innerHTML = rows.map(row => {
-        const { player, metric, rank, rankDelta, ratingDelta, gapFromLeader, gapFromAbove } = row;
-        const rData = appState.ratings[player.id] || { cc: {}, li: {}, fide: {} };
+        const { player, metric, maxPeakObj, rank, rankDelta, ratingDelta, gapFromLeader, gapFromAbove } = row;
+        const rData = sourceMap[player.id] || { cc: {}, li: {}, fide: {} };
 
-        // Podium Medals (🥇, 🥈, 🥉)
+        // Podium Medals
         let rankBadge = `<span class="text-gray-500 font-mono">-</span>`;
         let rowClasses = 'bg-[#161b22] hover:bg-[#1c232d] transition-colors';
         let stickyBg = 'bg-[#161b22] group-hover:bg-[#1c232d]';
@@ -1582,7 +1893,7 @@
           rankMoveHTML = `<span class="text-rose-400 font-mono text-[11px] font-bold">▼${Math.abs(rankDelta)}</span>`;
         }
 
-        // Active Rating Cell + Session Rating Delta
+        // Active Rating Cell
         let activeMetricHTML = appState.isFetching && !appState.hasInitialLoadCompleted
           ? `<span class="inline-block h-4 w-10 bg-gray-800 rounded animate-pulse"></span>`
           : `<span class="text-gray-600 font-mono text-xs">-</span>`;
@@ -1595,20 +1906,33 @@
             deltaHTML = `<span class="inline-flex items-center text-[11px] font-mono font-bold text-rose-400 mr-1.5">▼${ratingDelta}</span>`;
           }
 
-          const countBadge = metric.isAvg
-            ? `<span class="mr-1.5 px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 font-mono text-[10px]" title="عدد الفروع المحتسبة في المتوسط">${metric.count}/${metric.total}</span>`
-            : (metric.prov ? `<span class="text-amber-400 font-mono text-xs font-bold mr-0.5">?</span>` : '');
+          let subTag = '';
+          if (metric.isAvg) {
+            subTag = `<span class="mr-1.5 px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 font-mono text-[10px]">${metric.count}/${metric.total}</span>`;
+          } else if (metric.sourceLabel) {
+            subTag = `<span class="mr-1.5 px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono text-[10px]">${escapeHTML(metric.sourceLabel)}</span>`;
+          } else if (metric.prov) {
+            subTag = `<span class="text-amber-400 font-mono text-xs font-bold mr-0.5">?</span>`;
+          }
 
           activeMetricHTML = `
             <div class="inline-flex items-center justify-center">
               <span class="text-base font-extrabold tabular-nums text-white">${metric.rating}</span>
-              ${countBadge}
+              ${subTag}
               ${deltaHTML}
             </div>
           `;
         }
 
-        // Point gaps (#1 Leader & Player Above)
+        // Dedicated Max Peak Column Cell
+        const maxPeakHTML = maxPeakObj
+          ? `<div class="inline-flex flex-col items-center leading-tight">
+               <span class="font-extrabold tabular-nums text-purple-300 text-xs sm:text-sm">${maxPeakObj.rating}</span>
+               <span class="text-[9px] font-mono text-gray-400">${escapeHTML(maxPeakObj.sourceLabel)}</span>
+             </div>`
+          : `<span class="text-gray-600 font-mono text-xs">-</span>`;
+
+        // Point gaps
         const leaderGapHTML = (rank === null)
           ? `<span class="text-gray-600 font-mono text-xs">-</span>`
           : (rank === 1
@@ -1639,30 +1963,40 @@
             ? `<span class="text-[10px] text-gray-500 mr-0.5">(${valid.count})</span>`
             : (valid.prov ? '<span class="text-amber-400 font-bold">?</span>' : '');
 
+          const peakTextColor = appState.ratingDisplayMode === 'peak' ? 'text-purple-200' : 'text-gray-300';
+
           return `
-            <td class="py-3.5 px-3 text-center tabular-nums text-xs sm:text-sm ${isHighlighted ? 'text-emerald-300 font-extrabold' : (isAvgCol ? 'font-bold text-gray-100' : 'text-gray-300')} ${borderCls} ${bgCls}">
+            <td class="py-3.5 px-3 text-center tabular-nums text-xs sm:text-sm ${isHighlighted ? 'text-emerald-300 font-extrabold' : (isAvgCol ? 'font-bold text-gray-100' : peakTextColor)} ${borderCls} ${bgCls}">
               ${valid.rating}${suffix}
             </td>
           `;
         };
 
+        // Smart Performance Badge
+        const nearPeakBadge = isPlayerNearPeak(player.id)
+          ? `<span class="px-1.5 py-0.5 rounded bg-orange-500/15 border border-orange-500/30 text-orange-300 text-[10px] font-bold" title="تقييمه الحالي قريب جداً من أعلى بيك تاريخي">🔥 قريب من البيك</span>`
+          : '';
+
         // Direct Profile Links
         const ccBadge = player.chessCom
-          ? `<a href="https://www.chess.com/member/${encodeURIComponent(player.chessCom)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/10 hover:bg-sky-500/25 text-sky-400 text-[10px] font-mono transition" title="فتح حساب Chess.com">CC: ${escapeHTML(player.chessCom)}</a>`
+          ? `<a href="https://www.chess.com/member/${encodeURIComponent(player.chessCom)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/10 hover:bg-sky-500/25 text-sky-400 text-[10px] font-mono transition" title="فتح حساب Chess.com">CC: ${escapeHTML(player.chessCom)}</a>`
           : '';
         const liBadge = player.lichess
-          ? `<a href="https://lichess.org/@/${encodeURIComponent(player.lichess)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-400 text-[10px] font-mono transition" title="فتح حساب Lichess">LI: ${escapeHTML(player.lichess)}</a>`
+          ? `<a href="https://lichess.org/@/${encodeURIComponent(player.lichess)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-400 text-[10px] font-mono transition" title="فتح حساب Lichess">LI: ${escapeHTML(player.lichess)}</a>`
           : '';
         const fideBadge = (player.fideId && String(player.fideId).trim() !== '' && String(player.fideId).toLowerCase() !== 'null')
-          ? `<a href="https://ratings.fide.com/profile/${encodeURIComponent(player.fideId)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/25 text-amber-400 text-[10px] font-mono transition" title="فتح ملف FIDE الدولي">FIDE: ${escapeHTML(String(player.fideId))}</a>`
+          ? `<a href="https://ratings.fide.com/profile/${encodeURIComponent(player.fideId)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/25 text-amber-400 text-[10px] font-mono transition" title="فتح ملف FIDE الدولي">FIDE: ${escapeHTML(String(player.fideId))}</a>`
           : '';
 
         return `
           <tr class="group ${rowClasses}">
             <td class="py-3.5 px-3 text-center">${rankBadge}</td>
             <td class="py-3.5 px-2 text-center">${rankMoveHTML}</td>
-            <td class="py-3.5 px-4 sticky-col ${stickyBg} border-l border-gray-800/80 transition-colors">
-              <div class="font-bold text-gray-100 text-sm">${escapeHTML(player.name)}</div>
+            <td onclick="openPlayerProfileModal('${escapeHTML(String(player.id))}')" class="py-3.5 px-4 sticky-col ${stickyBg} border-l border-gray-800/80 transition-colors cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-gray-100 group-hover:text-emerald-300 text-sm transition-colors">${escapeHTML(player.name)}</span>
+                ${nearPeakBadge}
+              </div>
               <div class="flex flex-wrap items-center gap-1.5 mt-1">
                 ${ccBadge}
                 ${liBadge}
@@ -1670,21 +2004,22 @@
               </div>
             </td>
 
-            <!-- Active Metric & Gaps -->
+            <!-- Active Metric, Max Peak & Gaps -->
             <td class="py-3.5 px-4 text-center bg-emerald-950/15">${activeMetricHTML}</td>
+            <td class="py-3.5 px-3 text-center bg-purple-950/15">${maxPeakHTML}</td>
             <td class="py-3.5 px-2.5 text-center bg-emerald-950/10">${leaderGapHTML}</td>
             <td class="py-3.5 px-2.5 text-center bg-emerald-950/10 border-l border-gray-800/80">${aboveGapHTML}</td>
 
             <!-- Chess.com (Rapid / Blitz / Bullet / Avg) -->
-            ${renderFormatCell(rData.cc?.rapid, ['cc_rapid', 'cc_avg', 'all_avg', 'all_table'])}
-            ${renderFormatCell(rData.cc?.blitz, ['cc_blitz', 'cc_avg', 'all_avg', 'all_table'])}
-            ${renderFormatCell(rData.cc?.bullet, ['cc_bullet', 'cc_avg', 'all_avg', 'all_table'])}
+            ${renderFormatCell(rData.cc?.rapid, ['cc_rapid', 'cc_avg', 'all_avg', 'all_table', 'peak_all_avg'])}
+            ${renderFormatCell(rData.cc?.blitz, ['cc_blitz', 'cc_avg', 'all_avg', 'all_table', 'peak_all_avg'])}
+            ${renderFormatCell(rData.cc?.bullet, ['cc_bullet', 'cc_avg', 'all_avg', 'all_table', 'peak_all_avg'])}
             ${renderFormatCell(ccAvgObj, ['cc_avg'], true, true, 'bg-sky-950/15')}
 
             <!-- Lichess (Rapid / Blitz / Bullet / Avg) -->
-            ${renderFormatCell(rData.li?.rapid, ['li_rapid', 'li_avg', 'all_avg', 'all_table'])}
-            ${renderFormatCell(rData.li?.blitz, ['li_blitz', 'li_avg', 'all_avg', 'all_table'])}
-            ${renderFormatCell(rData.li?.bullet, ['li_bullet', 'li_avg', 'all_avg', 'all_table'])}
+            ${renderFormatCell(rData.li?.rapid, ['li_rapid', 'li_avg', 'all_avg', 'all_table', 'peak_all_avg'])}
+            ${renderFormatCell(rData.li?.blitz, ['li_blitz', 'li_avg', 'all_avg', 'all_table', 'peak_all_avg'])}
+            ${renderFormatCell(rData.li?.bullet, ['li_bullet', 'li_avg', 'all_avg', 'all_table', 'peak_all_avg'])}
             ${renderFormatCell(liAvgObj, ['li_avg'], true, true, 'bg-emerald-950/15')}
 
             <!-- FIDE (Classic / Rapid / Blitz / Avg) -->
@@ -1699,7 +2034,189 @@
 
     /**
      * =========================================================================
-     * 9. ADMIN ROSTER MANAGEMENT, EXPORT STANDALONE HTML & BACKUP
+     * 9. PLAYER PROFILE MODAL & HEAD-TO-HEAD COMPARE MODAL
+     * =========================================================================
+     */
+    function openPlayerProfileModal(playerId) {
+      const player = appState.roster.find(p => String(p.id) === String(playerId));
+      if (!player) return;
+
+      ensurePlayerRatingStruct(player.id);
+      const cur = appState.ratings[player.id];
+      const pk = appState.peaks[player.id];
+      const maxPeak = computeMaxPeakObject(player.id, 'all');
+      const curAvg = computeAverage([cur.cc?.rapid, cur.cc?.blitz, cur.cc?.bullet, cur.li?.rapid, cur.li?.blitz, cur.li?.bullet], 6);
+      const pkAvg = computeAverage([pk.cc?.rapid, pk.cc?.blitz, pk.cc?.bullet, pk.li?.rapid, pk.li?.blitz, pk.li?.bullet], 6);
+
+      document.getElementById('profile-modal-header').innerHTML = `
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-lg font-extrabold text-emerald-300">
+          ${escapeHTML(player.name.charAt(0).toUpperCase())}
+        </div>
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">${escapeHTML(player.name)}</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-gray-400">
+            ${player.chessCom ? `<span class="text-sky-400 font-mono">CC: ${escapeHTML(player.chessCom)}</span>` : ''}
+            ${player.lichess ? `<span class="text-emerald-400 font-mono">LI: ${escapeHTML(player.lichess)}</span>` : ''}
+            ${player.fideId ? `<span class="text-amber-400 font-mono">FIDE: ${escapeHTML(player.fideId)}</span>` : ''}
+          </div>
+        </div>
+      `;
+
+      const rowsData = [
+        { label: 'Chess.com Rapid', cur: cur.cc?.rapid, peak: pk.cc?.rapid, color: 'text-sky-400' },
+        { label: 'Chess.com Blitz', cur: cur.cc?.blitz, peak: pk.cc?.blitz, color: 'text-sky-400' },
+        { label: 'Chess.com Bullet', cur: cur.cc?.bullet, peak: pk.cc?.bullet, color: 'text-sky-400' },
+        { label: 'Lichess Rapid', cur: cur.li?.rapid, peak: pk.li?.rapid, color: 'text-emerald-400' },
+        { label: 'Lichess Blitz', cur: cur.li?.blitz, peak: pk.li?.blitz, color: 'text-emerald-400' },
+        { label: 'Lichess Bullet', cur: cur.li?.bullet, peak: pk.li?.bullet, color: 'text-emerald-400' },
+        { label: 'FIDE Classic', cur: cur.fide?.standard, peak: pk.fide?.standard, color: 'text-amber-400' },
+        { label: 'FIDE Rapid', cur: cur.fide?.rapid, peak: pk.fide?.rapid, color: 'text-amber-400' },
+        { label: 'FIDE Blitz', cur: cur.fide?.blitz, peak: pk.fide?.blitz, color: 'text-amber-400' }
+      ];
+
+      document.getElementById('profile-modal-body').innerHTML = `
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-[#0d1117] border border-gray-800 rounded-xl p-3 text-center">
+            <div class="text-[11px] text-gray-400">المتوسط الحالي (6)</div>
+            <div class="text-xl font-extrabold text-white tabular-nums mt-1">${curAvg ? curAvg.rating : '-'}</div>
+          </div>
+          <div class="bg-purple-950/20 border border-purple-500/30 rounded-xl p-3 text-center">
+            <div class="text-[11px] text-purple-300">🏔️ أعلى بيك مطلق</div>
+            <div class="text-xl font-extrabold text-purple-300 tabular-nums mt-1">${maxPeak ? maxPeak.rating : '-'}</div>
+            <div class="text-[10px] font-mono text-gray-400">${maxPeak ? escapeHTML(maxPeak.sourceLabel) : ''}</div>
+          </div>
+          <div class="bg-[#0d1117] border border-gray-800 rounded-xl p-3 text-center">
+            <div class="text-[11px] text-gray-400">متوسط البيك (6)</div>
+            <div class="text-xl font-extrabold text-emerald-400 tabular-nums mt-1">${pkAvg ? pkAvg.rating : '-'}</div>
+          </div>
+        </div>
+
+        <div class="border border-gray-800 rounded-xl overflow-hidden">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-[#0d1117] text-gray-400">
+              <tr>
+                <th class="py-2.5 px-4">الفرع / المنصة</th>
+                <th class="py-2.5 px-4 text-center">التقييم الحالي</th>
+                <th class="py-2.5 px-4 text-center">🏔️ أعلى بيك تاريخي</th>
+                <th class="py-2.5 px-4 text-center">المتبقي للبيك</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-800 bg-[#0d1117]/40">
+              ${rowsData.map(item => {
+                const cVal = item.cur?.rating ?? null;
+                const pVal = item.peak?.rating ?? null;
+                const diff = (cVal && pVal) ? (cVal - pVal) : null;
+                const diffHTML = diff === null
+                  ? '-'
+                  : (diff >= 0
+                      ? `<span class="text-emerald-400 font-bold">في القمة! 🔥</span>`
+                      : `<span class="font-mono text-gray-400">${diff}</span>`);
+
+                return `
+                  <tr>
+                    <td class="py-2.5 px-4 font-bold ${item.color}">${item.label}</td>
+                    <td class="py-2.5 px-4 text-center font-mono font-bold text-white">${cVal ?? '-'}</td>
+                    <td class="py-2.5 px-4 text-center font-mono font-bold text-purple-300">${pVal ?? '-'}</td>
+                    <td class="py-2.5 px-4 text-center">${diffHTML}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('player-profile-modal').classList.remove('hidden');
+      document.getElementById('player-profile-modal').classList.add('flex');
+    }
+
+    function closePlayerProfileModal() {
+      document.getElementById('player-profile-modal').classList.add('hidden');
+      document.getElementById('player-profile-modal').classList.remove('flex');
+    }
+
+    function openCompareModal() {
+      const sel1 = document.getElementById('compare-player-1');
+      const sel2 = document.getElementById('compare-player-2');
+      const optionsHtml = appState.roster
+        .map(p => `<option value="${escapeHTML(String(p.id))}">${escapeHTML(p.name)}</option>`)
+        .join('');
+
+      sel1.innerHTML = optionsHtml;
+      sel2.innerHTML = optionsHtml;
+      if (appState.roster.length > 1) {
+        sel2.selectedIndex = 1;
+      }
+
+      renderCompareTable();
+      document.getElementById('compare-modal').classList.remove('hidden');
+      document.getElementById('compare-modal').classList.add('flex');
+    }
+
+    function closeCompareModal() {
+      document.getElementById('compare-modal').classList.add('hidden');
+      document.getElementById('compare-modal').classList.remove('flex');
+    }
+
+    function renderCompareTable() {
+      const id1 = document.getElementById('compare-player-1').value;
+      const id2 = document.getElementById('compare-player-2').value;
+      const p1 = appState.roster.find(p => String(p.id) === String(id1));
+      const p2 = appState.roster.find(p => String(p.id) === String(id2));
+      if (!p1 || !p2) return;
+
+      ensurePlayerRatingStruct(p1.id);
+      ensurePlayerRatingStruct(p2.id);
+
+      const metrics = [
+        { label: 'متوسط الكل (6) - حالي', v1: getMetricForView(p1.id, 'all_avg', appState.ratings)?.rating, v2: getMetricForView(p2.id, 'all_avg', appState.ratings)?.rating },
+        { label: '🏔️ أعلى بيك مطلق (All-Time)', v1: computeMaxPeakObject(p1.id, 'all')?.rating, v2: computeMaxPeakObject(p2.id, 'all')?.rating },
+        { label: '🏔️ متوسط البيك العام (6)', v1: getMetricForView(p1.id, 'peak_all_avg', appState.peaks)?.rating, v2: getMetricForView(p2.id, 'peak_all_avg', appState.peaks)?.rating },
+        { label: 'Chess.com Rapid (حالي / بيك)', v1: appState.ratings[p1.id].cc?.rapid?.rating, v2: appState.ratings[p2.id].cc?.rapid?.rating, sub1: appState.peaks[p1.id].cc?.rapid?.rating, sub2: appState.peaks[p2.id].cc?.rapid?.rating },
+        { label: 'Chess.com Blitz (حالي / بيك)', v1: appState.ratings[p1.id].cc?.blitz?.rating, v2: appState.ratings[p2.id].cc?.blitz?.rating, sub1: appState.peaks[p1.id].cc?.blitz?.rating, sub2: appState.peaks[p2.id].cc?.blitz?.rating },
+        { label: 'Chess.com Bullet (حالي / بيك)', v1: appState.ratings[p1.id].cc?.bullet?.rating, v2: appState.ratings[p2.id].cc?.bullet?.rating, sub1: appState.peaks[p1.id].cc?.bullet?.rating, sub2: appState.peaks[p2.id].cc?.bullet?.rating },
+        { label: 'Lichess Rapid (حالي / بيك)', v1: appState.ratings[p1.id].li?.rapid?.rating, v2: appState.ratings[p2.id].li?.rapid?.rating, sub1: appState.peaks[p1.id].li?.rapid?.rating, sub2: appState.peaks[p2.id].li?.rapid?.rating },
+        { label: 'Lichess Blitz (حالي / بيك)', v1: appState.ratings[p1.id].li?.blitz?.rating, v2: appState.ratings[p2.id].li?.blitz?.rating, sub1: appState.peaks[p1.id].li?.blitz?.rating, sub2: appState.peaks[p2.id].li?.blitz?.rating },
+        { label: 'Lichess Bullet (حالي / بيك)', v1: appState.ratings[p1.id].li?.bullet?.rating, v2: appState.ratings[p2.id].li?.bullet?.rating, sub1: appState.peaks[p1.id].li?.bullet?.rating, sub2: appState.peaks[p2.id].li?.bullet?.rating },
+        { label: 'متوسط FIDE الدولي', v1: getMetricForView(p1.id, 'fide_avg', appState.ratings)?.rating, v2: getMetricForView(p2.id, 'fide_avg', appState.ratings)?.rating }
+      ];
+
+      document.getElementById('compare-result-container').innerHTML = `
+        <div class="border border-gray-800 rounded-xl overflow-hidden">
+          <table class="w-full text-center text-xs sm:text-sm">
+            <thead class="bg-[#0d1117] text-gray-300">
+              <tr>
+                <th class="py-3 px-4 text-sky-400 font-extrabold">${escapeHTML(p1.name)}</th>
+                <th class="py-3 px-4 text-gray-400 font-bold">المقياس</th>
+                <th class="py-3 px-4 text-amber-400 font-extrabold">${escapeHTML(p2.name)}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-800 bg-[#0d1117]/40">
+              ${metrics.map(m => {
+                const n1 = typeof m.v1 === 'number' ? m.v1 : null;
+                const n2 = typeof m.v2 === 'number' ? m.v2 : null;
+                const c1 = (n1 !== null && n2 !== null && n1 > n2) ? 'text-emerald-400 font-extrabold bg-emerald-950/20' : 'text-gray-200 font-bold';
+                const c2 = (n1 !== null && n2 !== null && n2 > n1) ? 'text-emerald-400 font-extrabold bg-emerald-950/20' : 'text-gray-200 font-bold';
+                const pTag1 = m.sub1 ? `<span class="block text-[10px] text-purple-300 font-mono">Peak: ${m.sub1}</span>` : '';
+                const pTag2 = m.sub2 ? `<span class="block text-[10px] text-purple-300 font-mono">Peak: ${m.sub2}</span>` : '';
+
+                return `
+                  <tr>
+                    <td class="py-2.5 px-4 tabular-nums ${c1}">${n1 ?? '-'}${pTag1}</td>
+                    <td class="py-2.5 px-4 text-xs text-gray-400 font-semibold">${m.label}</td>
+                    <td class="py-2.5 px-4 tabular-nums ${c2}">${n2 ?? '-'}${pTag2}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 10. ADMIN ROSTER MANAGEMENT, EXPORT STANDALONE HTML & BACKUP
      * =========================================================================
      */
     function openRosterModal() {
@@ -1837,6 +2354,7 @@
       if (!appState.isAdmin) return;
       appState.roster = appState.roster.filter(p => String(p.id) !== String(id));
       delete appState.ratings[id];
+      delete appState.peaks[id];
       delete appState.baselineRatings[id];
       saveRosterToStorage();
       renderModalRosterTable();
@@ -1864,6 +2382,7 @@
       cancelResetToOriginal40();
       appState.roster = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
       appState.ratings = {};
+      appState.peaks = {};
       appState.baselineRatings = {};
       appState.hasInitialLoadCompleted = false;
       appState.roster.forEach(p => {
@@ -1873,7 +2392,7 @@
       saveRosterToStorage();
       renderModalRosterTable();
       fetchAllLiveRatings(true);
-      showToast('تمت استعادة قائمة الـ 40 عضواً الأصليين بنجاح!', 'success');
+      showToast('تمت استعادة القائمة الأساسية (42 عضواً) بنجاح!', 'success');
     }
 
     function handleBulkImport(mode) {
@@ -1908,6 +2427,7 @@
       if (mode === 'replace') {
         appState.roster = parsedPlayers;
         appState.ratings = {};
+        appState.peaks = {};
         appState.baselineRatings = {};
         appState.hasInitialLoadCompleted = false;
       } else {
@@ -1962,6 +2482,7 @@
 
         appState.roster = cleaned;
         appState.ratings = {};
+        appState.peaks = {};
         appState.baselineRatings = {};
         appState.hasInitialLoadCompleted = false;
 
@@ -1980,10 +2501,6 @@
       }
     }
 
-    /**
-     * Generates and downloads a standalone single-file index.html
-     * with the current roster & PIN baked directly into DEFAULT_PLAYERS
-     */
     function downloadUpdatedHtmlFile() {
       if (!appState.isAdmin) return;
       try {
@@ -2017,7 +2534,7 @@
 
     /**
      * =========================================================================
-     * 10. UTILITIES
+     * 11. UTILITIES
      * =========================================================================
      */
     function showToast(message, type = 'info') {
